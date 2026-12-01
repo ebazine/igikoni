@@ -86,6 +86,15 @@ a{color:var(--leaf-dark)}
 .pick .btn{flex-direction:column;min-height:104px;font-size:18px;line-height:1.2;padding:8px;border-style:dashed}
 .pick .btn svg{width:34px;height:34px}
 .hint{color:var(--muted);font-size:16px;margin:10px 0 0}
+.wide-pick{width:100%;margin-top:12px;min-height:60px;border-style:dashed}
+.linkrow{display:flex;gap:8px;align-items:center}
+.linkrow .input{flex:1;min-width:0}
+.doc-chip{display:flex;align-items:center;gap:12px;margin-top:12px;padding:10px 10px 10px 14px;border:1.5px solid var(--line);border-radius:12px;background:#FBFCFA}
+.doc-chip svg{width:28px;height:28px;flex:none;color:var(--leaf-dark)}
+.doc-chip .dn{flex:1;min-width:0;line-height:1.3}
+.doc-chip .dn b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.doc-chip .dn small{color:var(--muted);font-size:14px}
+.doc-chip button{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font-size:20px;cursor:pointer;flex:none}
 
 .thumbs{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .thumb{position:relative;width:88px}
@@ -323,14 +332,26 @@ body.has-timers .toast{bottom:calc(120px + env(safe-area-inset-bottom))}
           Choose photo
         </label>
       </div>
+      <label class="btn wide-pick" for="in-file">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+        Saved web page or PDF
+      </label>
       <input id="in-camera" type="file" accept="image/*" capture="environment" hidden>
       <input id="in-gallery" type="file" accept="image/*" multiple hidden>
+      <input id="in-file" type="file" hidden>
       <div class="thumbs" id="thumbs"></div>
+      <div class="doc-chip" id="doc-chip" hidden></div>
       <p class="hint" id="pages-hint">Recipe on two pages? Add one photo for each page.</p>
 
+      <label class="f" for="in-link">Or a link to a recipe on the internet</label>
+      <div class="linkrow">
+        <input class="input" id="in-link" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…">
+        <button class="btn small" id="paste-link" type="button">Paste</button>
+      </div>
+
       <details class="paste" id="paste-box">
-        <summary>Type or paste a recipe, or a web link</summary>
-        <textarea id="in-text" placeholder="Paste the recipe text here, or a link like https://www.ica.se/recept/..."></textarea>
+        <summary>Type or paste recipe text instead</summary>
+        <textarea id="in-text" placeholder="Paste the recipe text here"></textarea>
       </details>
 
       <div class="go">
@@ -492,7 +513,7 @@ body.has-timers .toast{bottom:calc(120px + env(safe-area-inset-bottom))}
       <p id="s-import-status" aria-live="polite"></p>
       <p style="margin-top:18px"><button class="btn small danger" id="s-clear" type="button">Delete all saved recipes</button></p>
     </div>
-    <p class="small-print" style="margin:0 0 30px">Igikoni 1.3</p>
+    <p class="small-print" style="margin:0 0 30px">Igikoni 1.4</p>
   </div>
 </section>
 
@@ -634,6 +655,7 @@ function defaultPeople(d) { return familySize() || d.servings; }
 /* ---------- state ---------- */
 const state = {
   images: [],
+  doc: null,
   lang: store.get(K.lang, "rw"),
   current: null,
   labels: {},
@@ -810,12 +832,35 @@ function renderThumbs() {
   $("#pages-hint").textContent = state.images.length
     ? "More pages? Take or choose another photo."
     : "Recipe on two pages? Add one photo for each page.";
+  const chip = $("#doc-chip");
+  chip.textContent = "";
+  chip.hidden = !state.doc;
+  if (state.doc) {
+    const d = state.doc;
+    const what = d.kind === "pdf" ? "PDF" : d.kind === "text" ? "Text file" : d.structured ? "Web page. The recipe was found." : "Web page";
+    chip.append(svg("0 0 24 24", '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 2v6h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'),
+      h("span", {class: "dn"}, h("b", {text: d.name}), h("small", {text: what})),
+      h("button", {type: "button", "aria-label": "Remove " + d.name, onclick: () => { state.doc = null; renderThumbs(); }}, "×"));
+  }
   updateMake();
 }
 function updateMake() {
-  $("#make").disabled = !(state.images.length || $("#in-text").value.trim());
+  $("#make").disabled = !(state.images.length || state.doc || $("#in-text").value.trim() || $("#in-link").value.trim());
 }
 $("#in-text").addEventListener("input", updateMake);
+$("#in-link").addEventListener("input", updateMake);
+$("#in-link").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); if (!$("#make").disabled) $("#make").click(); } });
+$("#paste-link").addEventListener("click", async () => {
+  try {
+    const u = findLink(await navigator.clipboard.readText());
+    if (u) { $("#in-link").value = u; updateMake(); }
+    else toast("There is no link to paste. In Chrome, copy the link first.", 4000);
+  } catch (e) {
+    $("#in-link").focus();
+    toast("Press and hold in the box, then choose Paste.", 4000);
+  }
+});
+$("#in-file").addEventListener("change", async e => { const f = e.target.files[0]; e.target.value = ""; if (f) await loadDoc(f); });
 $("#open-settings").addEventListener("click", () => openSettings());
 $("#setup-go").addEventListener("click", () => openSettings());
 
@@ -861,7 +906,7 @@ function shrink(file) {
    =========================================================== */
 const PROMPT = `You are a careful kitchen assistant for a home cook in Kigali, Rwanda. Her first language is Kinyarwanda. She reads simple English. She cooks for a family.
 
-You get ONE recipe, as photos (maybe several pages of the same recipe), as typed text, or on a web page. It is usually in Swedish or English, but can be in another language.
+You get ONE recipe, as photos (maybe several pages of the same recipe), as typed text, as text taken from a web page, as a PDF, or as a link to a web page. It is usually in Swedish or English, but can be in another language.
 
 Your job:
 A. Read the whole recipe carefully, including handwritten notes.
@@ -1037,7 +1082,7 @@ function parseJSON(text) {
 }
 
 /* Runs one AI job with the working screen, retries and model fallback, then saves and opens the recipe. */
-async function runJob({parts, link = false, title = "Reading your recipe", extra = {}, onDone}) {
+async function runJob({parts, link = false, prepare = null, title = "Reading your recipe", extra = {}, onDone}) {
   const key = getKey();
   if (!key) { openSettings(); return; }
   const banner = $("#banner"); if (banner) banner.remove();
@@ -1054,8 +1099,20 @@ async function runJob({parts, link = false, title = "Reading your recipe", extra
   state.abort = controller;
   state.leftWorking = false;
   let timedOut = false, otherErrors = 0;
+  const fromWeb = link || !!prepare;
 
   try {
+    if (prepare) {   // for a link: get the web page first
+      const t = setTimeout(() => { timedOut = true; controller.abort(); }, 90000);
+      try {
+        const prep = await prepare(controller.signal);
+        parts = prep.parts; link = prep.link;
+        if (prep.source) extra = Object.assign({}, extra, {source: prep.source});
+      } catch (e) {
+        if (e.name === "AbortError") throw new AppError(timedOut ? "timeout" : "cancel", "");
+        throw e;
+      } finally { clearTimeout(t); }
+    }
     const chain = await modelChain(key);
     let lastErr = null, data = null;
     outer:
@@ -1084,7 +1141,7 @@ async function runJob({parts, link = false, title = "Reading your recipe", extra
       }
     }
     if (!data) throw lastErr || new AppError("other", "No model worked");
-    if (data.not_a_recipe) throw new AppError(link ? "link" : "notrecipe", data.problems_en || "Not a recipe");
+    if (data.not_a_recipe) throw new AppError(fromWeb ? "link" : "notrecipe", data.problems_en || "Not a recipe");
     const now = Date.now();
     const recipe = Object.assign({id: "r" + now.toString(36), created: now, updated: now, fav: false, notes: "", data: normalize(data)}, extra);
     const all = allRecipes();
@@ -1096,7 +1153,7 @@ async function runJob({parts, link = false, title = "Reading your recipe", extra
     openRecipe(recipe.id, false);
   } catch (e) {
     let kind = e.kind;
-    if (link && ["other", "format", "empty", "notrecipe"].includes(kind)) kind = "link";
+    if (fromWeb && ["other", "format", "empty", "notrecipe"].includes(kind)) kind = "link";
     const msg = kind === "cancel" ? null : errorText(kind, e.message);
     if (state.leftWorking) { if (msg) alertBox(msg); }
     else { state.pendingError = msg; history.back(); }
@@ -1115,30 +1172,44 @@ function errorText(kind, message) {
     case "timeout": return "It took too long. Try again. If the recipe is long, use fewer photos.";
     case "blocked": return "Google did not accept this. Try a clearer photo of the recipe only.";
     case "notrecipe": return "This does not look like a recipe. Take a photo of the recipe page, with good light.";
-    case "link": return "This web page could not be read. Open the page, copy the recipe text, and paste it here instead.";
+    case "link": return "This web page could not be read. In Chrome, open the page, tap ⋮ and then the download arrow ↓. Then choose the saved page here with “Saved web page or PDF”.";
     case "format": return "The answer came back broken. Please try again.";
     default: return "Please try again. (" + (message || "unknown error").slice(0, 120) + ")";
   }
 }
 
-/* New recipe from photos, text or a web link. */
+/* New recipe from photos, a saved web page, a PDF, text or a web link. */
 $("#make").addEventListener("click", () => {
-  const text = $("#in-text").value.trim();
-  if (!state.images.length && !text) return;
-  const isLink = !state.images.length && /^https?:\/\/\S+$/i.test(text);
+  let text = $("#in-text").value.trim();
+  const rawLink = $("#in-link").value.trim();
+  let link = cleanLink(rawLink);
+  if (rawLink && !link) { toast("This is not a web link. It should start with https://", 4000); return; }
+  if (!link && text && text.length < 400 && findLink(text) && text.replace(findLink(text), "").trim().length < 60) {
+    link = findLink(text); text = "";   // the text box holds only a link
+  }
+  const doc = state.doc;
+  if (!state.images.length && !doc && !text && !link) return;
+  const clear = () => {
+    state.images = []; state.doc = null;
+    $("#in-text").value = ""; $("#in-link").value = ""; $("#paste-box").open = false;
+  };
+  if (link && !state.images.length && !doc && !text) {
+    runJob({prepare: signal => prepareLink(link, signal), title: "Reading the web page", extra: {source: link}, onDone: clear});
+    return;
+  }
   const parts = [];
   for (const img of state.images) parts.push({inline_data: {mime_type: "image/jpeg", data: img.b64}});
+  if (doc && doc.kind === "pdf") parts.push({inline_data: {mime_type: "application/pdf", data: doc.b64}});
   let p = PROMPT;
-  if (isLink) p += "\n\nThe recipe is on this web page: " + text + "\nOpen and read the page. If the page cannot be opened, return the not_a_recipe answer.";
-  else if (text) p += "\n\nRECIPE TEXT:\n" + text;
+  if (doc && doc.kind === "web") p += webNote(doc.source, doc.structured) + doc.text;
+  if (doc && doc.kind === "text") p += "\n\nRECIPE TEXT:\n" + doc.text;
+  if (doc && doc.kind === "pdf") p += "\n\nThe recipe is in the attached PDF.";
+  if (text) p += "\n\nRECIPE TEXT:\n" + text;
   if (state.images.length) p += "\n\nThe recipe is in the " + (state.images.length > 1 ? state.images.length + " attached photos (pages in order)." : "attached photo.");
+  if (link) p += "\n\nThe recipe comes from this web page: " + link;
   parts.push({text: p});
-  runJob({
-    parts, link: isLink,
-    title: isLink ? "Reading the web page" : "Reading your recipe",
-    extra: isLink ? {source: text} : {},
-    onDone: () => { state.images = []; $("#in-text").value = ""; $("#paste-box").open = false; }
-  });
+  const source = (doc && doc.source) || link || "";
+  runJob({parts, title: "Reading your recipe", extra: source ? {source} : {}, onDone: clear});
 });
 
 /* Clean the model's answer (or an imported file) so the page never breaks. */
@@ -1949,6 +2020,259 @@ twoTap($("#s-clear"), "Delete all saved recipes", "Tap again to delete all", () 
 });
 
 /* ===========================================================
+   RECIPES FROM THE WEB: links, saved pages (.html, .mhtml), PDF
+   Most recipe sites hide a tidy copy of the recipe in the page
+   (schema.org "Recipe" data). We use it when it is there.
+   =========================================================== */
+function findLink(t) {
+  const m = String(t || "").match(/https?:\/\/[^\s<>"'`]+/i);
+  return m ? m[0].replace(/[),.;:!?\]]+$/, "") : "";
+}
+function cleanLink(v) {
+  v = String(v || "").trim();
+  if (!v) return "";
+  if (!/^https?:\/\//i.test(v) && /^[\w-]+(\.[\w-]+)+([/?#]|$)/.test(v)) v = "https://" + v;
+  return /^https?:\/\/[^\s]+\.[^\s]+$/i.test(v) ? v : "";
+}
+function webNote(source, structured) {
+  return "\n\nThe recipe was taken from a web page" + (source ? " (" + source + ")" : "") + ". " +
+    (structured ? "The text below is the recipe data from that page." : "The text below may also contain menus, adverts and comments from the page. Use only the recipe.") +
+    "\n\nRECIPE FROM THE WEB PAGE:\n";
+}
+/* A link: first try to get the page through your Google Sheet script (works for most sites),
+   then let Gemini open the page itself. */
+async function prepareLink(url, signal) {
+  if (syncOn()) {
+    $("#w-msg").textContent = "Opening the web page.";
+    try {
+      const cfg = syncCfg();
+      const r = await fetch(cfg.url, {method: "POST", body: JSON.stringify({token: cfg.token, action: "fetch", url}), signal});
+      const j = JSON.parse(await r.text());
+      if (j && j.ok && typeof j.html === "string") {
+        const ex = recipeFromHtml(j.html, url);
+        if (ex.text.length >= 80) return {parts: [{text: PROMPT + webNote(ex.source || url, ex.structured) + ex.text}], link: false, source: ex.source || url};
+      }
+    } catch (e) { if (e.name === "AbortError") throw e; }
+  }
+  return {parts: [{text: PROMPT + "\n\nThe recipe is on this web page: " + url + "\nOpen and read the page. If the page cannot be opened, return the not_a_recipe answer."}], link: true, source: url};
+}
+function decodeText(s) {
+  const d = new DOMParser().parseFromString("<!doctype html><body>" + String(s == null ? "" : s), "text/html");
+  return (d.body ? d.body.textContent : "").replace(/[ \t ]+/g, " ").replace(/ *\n */g, "\n").trim();
+}
+function isoDuration(v) {
+  const m = String(v).match(/^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?/i);
+  if (!m || !(m[1] || m[2] || m[3])) return String(v);
+  const mins = (+(m[1] || 0)) * 1440 + (+(m[2] || 0)) * 60 + (+(m[3] || 0));
+  return mins >= 60 ? Math.floor(mins / 60) + " h" + (mins % 60 ? " " + (mins % 60) + " min" : "") : mins + " min";
+}
+function findLdRecipe(doc) {
+  const isRecipe = n => n && typeof n === "object" && [].concat(n["@type"] || []).some(t => String(t).toLowerCase() === "recipe");
+  const walk = (n, depth) => {
+    if (!n || typeof n !== "object" || depth > 6) return null;
+    if (Array.isArray(n)) { for (const x of n) { const r = walk(x, depth + 1); if (r) return r; } return null; }
+    if (isRecipe(n)) return n;
+    for (const k of ["@graph", "mainEntity", "mainEntityOfPage", "itemListElement", "item"]) {
+      if (n[k]) { const r = walk(n[k], depth + 1); if (r) return r; }
+    }
+    return null;
+  };
+  for (const sc of doc.querySelectorAll('script[type*="ld+json" i]')) {
+    const raw = sc.textContent.trim();
+    let j;
+    try { j = JSON.parse(raw); } catch (e) { try { j = JSON.parse(raw.replace(/[\u0000-\u001F]+/g, " ")); } catch (e2) { continue; } }
+    const r = walk(j, 0);
+    if (r) return r;
+  }
+  return null;
+}
+function flattenSteps(v, out, depth = 0) {
+  if (v == null || depth > 6) return;
+  if (typeof v === "string") {
+    decodeText(v.replace(/<\/(li|p|div)>|<br\s*\/?>/gi, "\n")).split(/\n+/).map(x => x.trim()).filter(Boolean).forEach(x => out.push({t: x}));
+    return;
+  }
+  if (Array.isArray(v)) { v.forEach(x => flattenSteps(x, out, depth + 1)); return; }
+  if (typeof v === "object") {
+    const type = [].concat(v["@type"] || []).join(",");
+    if (/HowToSection/i.test(type) || (Array.isArray(v.itemListElement) && !v.text)) {
+      if (v.name) out.push({section: decodeText(v.name)});
+      flattenSteps(v.itemListElement, out, depth + 1);
+      return;
+    }
+    const t = decodeText(v.text || v.name || v.description || "");
+    if (t) out.push({t});
+  }
+}
+function ldRecipeText(r) {
+  const list = v => v == null ? [] : Array.isArray(v) ? v : [v];
+  const lines = [];
+  if (r.name) lines.push("Title: " + decodeText(r.name));
+  if (r.description) lines.push("About: " + decodeText(r.description).slice(0, 600));
+  const y = list(r.recipeYield).map(x => decodeText(x)).filter(Boolean);
+  if (y.length) lines.push("Makes: " + [...new Set(y)].join(", "));
+  const times = [["Prepare", r.prepTime], ["Cook", r.cookTime], ["Total", r.totalTime]].filter(x => x[1]).map(x => x[0] + " " + isoDuration(x[1]));
+  if (times.length) lines.push("Time: " + times.join(", "));
+  const ings = list(r.recipeIngredient || r.ingredients).map(x => decodeText(x)).filter(Boolean);
+  if (ings.length) { lines.push("", "Ingredients:"); ings.forEach(i => lines.push("- " + i)); }
+  const steps = [];
+  flattenSteps(r.recipeInstructions, steps);
+  if (steps.length) {
+    lines.push("", "Steps:");
+    let n = 0;
+    for (const st of steps) lines.push(st.section ? st.section + ":" : (++n) + ". " + st.t);
+  }
+  return {text: lines.join("\n"), hasSteps: steps.some(x => x.t), hasIngredients: ings.length > 0};
+}
+function pageText(doc) {
+  doc.querySelectorAll("script,style,noscript,template,svg,iframe,form,nav,footer,aside,button,select,input,textarea,dialog,[aria-hidden='true'],[hidden]").forEach(e => e.remove());
+  const BLOCK = /^(P|DIV|SECTION|ARTICLE|MAIN|H[1-6]|LI|UL|OL|TR|TABLE|BR|DD|DT|DL|FIGCAPTION|BLOCKQUOTE|PRE|HEADER)$/;
+  const textOf = root => {
+    const out = [];
+    (function walk(n, depth) {
+      if (depth > 60) return;
+      for (const c of n.childNodes) {
+        if (c.nodeType === 3) out.push(c.nodeValue);
+        else if (c.nodeType === 1) {
+          const b = BLOCK.test(c.tagName);
+          if (b) out.push("\n");
+          if (c.tagName === "LI") out.push("- ");
+          walk(c, depth + 1);
+          if (b) out.push("\n");
+        }
+      }
+    })(root, 0);
+    return out.join("").replace(/[ \t ]+/g, " ").replace(/ *\n */g, "\n").replace(/\n{3,}/g, "\n\n").replace(/\n\n(?=- )/g, "\n").trim();
+  };
+  for (const sel of ['[itemtype*="schema.org/Recipe" i]', "article", "main"]) {
+    const el = doc.querySelector(sel);
+    if (el) { const t = textOf(el); if (t.length > 300) return t; }
+  }
+  return doc.body ? textOf(doc.body) : "";
+}
+function recipeFromHtml(html, baseUrl) {
+  const doc = new DOMParser().parseFromString(String(html || ""), "text/html");   // nothing on the page runs or loads
+  const attr = sel => { const el = doc.querySelector(sel); return el ? (el.getAttribute("href") || el.getAttribute("content") || "").trim() : ""; };
+  let source = attr('link[rel="canonical"]') || attr('meta[property="og:url"]') || baseUrl || "";
+  if (!/^https?:\/\//i.test(source)) source = /^https?:\/\//i.test(baseUrl || "") ? baseUrl : "";
+  const r = findLdRecipe(doc);
+  if (r) {
+    const x = ldRecipeText(r);
+    if (x.hasIngredients && x.hasSteps) return {text: x.text.slice(0, 40000), source: source.slice(0, 500), structured: true};
+    if (x.text.length > 40) return {text: (x.text + "\n\nOTHER TEXT ON THE PAGE:\n" + pageText(doc)).slice(0, 40000), source: source.slice(0, 500), structured: false};
+  }
+  return {text: pageText(doc).slice(0, 40000), source: source.slice(0, 500), structured: false};
+}
+
+/* Files: saved pages from Chrome (.mhtml), .html, PDF, text, or a photo. */
+function binString(buf) {
+  const b = new Uint8Array(buf);
+  let s = "";
+  for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode.apply(null, b.subarray(i, i + 32768));
+  return s;
+}
+const binBytes = s => { const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i) & 255; return b; };
+function qpDecode(s) {
+  s = s.replace(/=\r?\n/g, "");
+  const out = new Uint8Array(s.length);
+  let n = 0;
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    if (c === 61 && /^[0-9A-Fa-f]{2}$/.test(s.substr(i + 1, 2))) { out[n++] = parseInt(s.substr(i + 1, 2), 16); i += 2; }
+    else out[n++] = c & 255;
+  }
+  return out.subarray(0, n);
+}
+function decodeBytes(bytes, charset) {
+  try { return new TextDecoder(charset || "utf-8").decode(bytes); } catch (e) { return new TextDecoder("utf-8").decode(bytes); }
+}
+function decodeHtmlBytes(buf) {
+  const bytes = new Uint8Array(buf);
+  const head = binString(bytes.subarray(0, 4096));
+  const cs = (head.match(/<meta[^>]+charset=["']?\s*([\w-]+)/i) || [])[1];
+  return decodeBytes(bytes, cs && !/utf-?8/i.test(cs) ? cs : "utf-8");
+}
+function htmlFromMhtml(bin) {
+  const bm = bin.match(/boundary="?([^";\r\n]+)"?/i);
+  if (!bm) return null;
+  const top = (bin.match(/^Snapshot-Content-Location:\s*(\S+)/mi) || [])[1] || "";
+  for (const part of bin.split("--" + bm[1])) {
+    const i = part.search(/\r?\n\r?\n/);
+    if (i < 0) continue;
+    const head = part.slice(0, i);
+    if (!/content-type:\s*text\/html/i.test(head)) continue;
+    const body = part.slice(i).replace(/^\r?\n\r?\n/, "");
+    const cs = (head.match(/charset="?([\w-]+)/i) || [])[1] || "utf-8";
+    const bytes = /quoted-printable/i.test(head) ? qpDecode(body)
+      : /base64/i.test(head) ? binBytes(atob(body.replace(/\s+/g, ""))) : binBytes(body);
+    const loc = (head.match(/content-location:\s*(\S+)/i) || [])[1] || "";
+    return {html: decodeBytes(bytes, cs), url: top || loc};
+  }
+  return null;
+}
+async function fileKind(file) {
+  const name = (file.name || "").toLowerCase(), type = (file.type || "").toLowerCase();
+  const ext = (name.match(/\.([a-z0-9]+)$/) || [])[1] || "";
+  if (type.startsWith("image/") || ["jpg", "jpeg", "png", "webp", "heic", "gif"].includes(ext)) return "image";
+  if (ext === "pdf" || type === "application/pdf") return "pdf";
+  if (["mhtml", "mht"].includes(ext) || /multipart\/related|mimearchive|message\/rfc822/.test(type)) return "mhtml";
+  if (["html", "htm", "xhtml"].includes(ext) || type.includes("html")) return "html";
+  if (ext === "txt" || type === "text/plain") return "text";
+  const head = binString(await file.slice(0, 3000).arrayBuffer());
+  if (head.startsWith("%PDF")) return "pdf";
+  if (/^(From:|MIME-Version:)[\s\S]*multipart\/related/i.test(head)) return "mhtml";
+  if (/<!doctype html|<html/i.test(head)) return "html";
+  return null;
+}
+async function loadDoc(file) {
+  const name = file.name || "file";
+  if (file.size > 15 * 1024 * 1024) { alertBox("This file is too big. The most is 15 MB."); return; }
+  try {
+    const kind = await fileKind(file);
+    if (kind === "image") { await addFiles([file]); return; }
+    if (!kind) { alertBox("This kind of file cannot be read. Choose a photo, a saved web page (.mhtml or .html), a PDF or a text file."); return; }
+    if (kind === "pdf") {
+      state.doc = {kind: "pdf", name, b64: btoa(binString(await file.arrayBuffer()))};
+    } else if (kind === "text") {
+      state.doc = {kind: "text", name, text: (await file.text()).slice(0, 40000)};
+    } else {
+      let html, url = "";
+      if (kind === "mhtml") {
+        const m = htmlFromMhtml(binString(await file.arrayBuffer()));
+        if (!m) throw new Error("mhtml");
+        html = m.html; url = m.url;
+      } else html = decodeHtmlBytes(await file.arrayBuffer());
+      const ex = recipeFromHtml(html, url);
+      state.doc = {kind: "web", name, text: ex.text, source: ex.source, structured: ex.structured};
+    }
+    if (state.doc.kind !== "pdf" && state.doc.text.trim().length < 80) {
+      state.doc = null;
+      alertBox("No recipe text was found in this file. Try the web link or a photo instead.");
+    }
+  } catch (e) {
+    state.doc = null;
+    alertBox("This file could not be opened. Try again, or use the web link or a photo instead.");
+  }
+  renderThumbs();
+}
+/* Shared from Chrome with "Share → Igikoni" (web version on the home screen). */
+function readSharedRecipe() {
+  const q = new URLSearchParams(location.search);
+  if (!q.has("url") && !q.has("text") && !q.has("title")) return;
+  const url = findLink(q.get("url")) || findLink(q.get("text")) || findLink(q.get("title"));
+  const text = (q.get("text") || "").trim();
+  history.replaceState(null, "", location.pathname);
+  const rest = url ? text.replace(url, "").trim() : text;
+  if (url) $("#in-link").value = url;
+  if (rest.length > 200 || (!url && rest.length > 40)) { $("#in-text").value = rest; $("#paste-box").open = true; }
+  updateMake();
+  if (url || rest.length > 40) {
+    toast(url ? "The link is ready. Press “Make my recipe”." : "The text is ready. Press “Make my recipe”.", 5000);
+    setTimeout(() => $("#make").scrollIntoView({block: "center"}), 300);
+  }
+}
+
+/* ===========================================================
    READ ALOUD (Gemini voice, Kinyarwanda and English)
    =========================================================== */
 const TTS_MODELS = ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts", "gemini-3.1-flash-tts-preview"];
@@ -2465,6 +2789,7 @@ $("#install-yes").addEventListener("click", async () => {
 $("#install-no").addEventListener("click", () => { $("#install-notice").hidden = true; store.set("igikoni.installno", true); });
 
 readConnectLink();
+readSharedRecipe();
 history.replaceState({v: "home"}, "");
 renderHome();
 if (syncOn()) setTimeout(() => syncNow(), 400);

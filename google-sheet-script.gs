@@ -16,7 +16,7 @@
  * Edit recipes in the app, not in the Sheet. The Sheet is for reading, and for your own sums.
  *
  * After you change this code: Deploy > Manage deployments > Edit (pencil) > Version: New version > Deploy.
- * The link stays the same.
+ * The link stays the same. Google may ask you to allow access again (the script now also opens recipe links).
  */
 
 const SECRET = "change-this-secret";
@@ -44,15 +44,17 @@ function doGet() {
 }
 
 function doPost(e) {
+  let req;
+  try { req = JSON.parse(e && e.postData ? e.postData.contents : "{}"); }
+  catch (err) { return out({ok: false, error: "bad_request"}); }
+  if (!req || req.token !== SECRET || SECRET === "change-this-secret") {
+    return out({ok: false, error: "secret"});
+  }
+  if (req.action === "fetch") return out(fetchPage(req.url));   // a recipe link: get the web page for the app
+
   const lock = LockService.getScriptLock();
   lock.waitLock(25000);
   try {
-    let req;
-    try { req = JSON.parse(e && e.postData ? e.postData.contents : "{}"); }
-    catch (err) { return out({ok: false, error: "bad_request"}); }
-    if (!req || req.token !== SECRET || SECRET === "change-this-secret") {
-      return out({ok: false, error: "secret"});
-    }
     const now = Date.now();
     const since = Number(req.since) || 0;
     const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -176,6 +178,30 @@ function savePurchases(ss, items) {
     else { sh.appendRow(row); rowOf[p.key] = sh.getLastRow(); }
   }
   toDelete.sort((a, b) => b - a).forEach(r => sh.deleteRow(r));
+}
+
+/* ---------- Recipe links ----------
+   Phones cannot read most web pages directly, so the app asks this script to get the page.
+   Only the page text and its recipe data are sent back (scripts, styles and pictures are removed). */
+function fetchPage(url) {
+  if (typeof url !== "string" || url.length > 2000 || !/^https?:\/\/[^\s]+$/i.test(url)) return {ok: false, error: "bad_url"};
+  try {
+    const r = UrlFetchApp.fetch(url, {
+      muteHttpExceptions: true, followRedirects: true,
+      headers: {"User-Agent": "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36",
+                "Accept-Language": "sv,en;q=0.8"}
+    });
+    const code = r.getResponseCode();
+    if (code >= 400) return {ok: false, error: "http_" + code};
+    let html = r.getContentText();
+    html = html.replace(/<!--[\s\S]*?-->/g, "")
+      .replace(/<style[\s\S]*?<\/style>/gi, "")
+      .replace(/<svg[\s\S]*?<\/svg>/gi, "")
+      .replace(/<script(?![^>]*ld\+json)[\s\S]*?<\/script>/gi, "");
+    return {ok: true, html: html.slice(0, 1500000)};
+  } catch (err) {
+    return {ok: false, error: String(err && err.message || err).slice(0, 200)};
+  }
 }
 
 /* ---------- helpers ---------- */

@@ -2,7 +2,7 @@
    - The app page: try the internet first (so updates arrive), use the saved copy when offline or slow.
    - Icons and fonts: use the saved copy.
    - Gemini and Google Sheet calls are never saved. */
-const VERSION = "igikoni-1.3";
+const VERSION = "igikoni-1.4";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
