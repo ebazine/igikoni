@@ -1,0 +1,39 @@
+# Igikoni – recipe helper
+
+Author: Elies Bazine
+
+A phone app for a home cook in Kigali. Take a photo of a Swedish or English recipe and get:
+
+- the recipe in Kinyarwanda and simple English
+- every amount in grams (liquids also in ml), oven in °C
+- YouTube search links for inspiration
+- a combined shopping list for the recipes you tick, with prices paid in RWF
+- read-aloud in Kinyarwanda or English, and cooking timers
+
+Open the app: **https://ebazine.github.io/igikoni/**
+On Android, open the link in Chrome, then choose ⋮ → **Add to home screen**.
+
+## What is stored where
+
+- This repository holds only the app. There are no keys and no recipes in it.
+- The Gemini API key and the recipes are saved on each phone (browser storage).
+- If a Google Sheet is connected, recipes, the shopping list and prices paid are also kept in that Sheet.
+
+## Gemini key
+
+The app reads photos, translates and reads aloud with Google Gemini. Get a key at https://aistudio.google.com/apikey and paste it in the app under **Settings → Gemini key**.
+
+## Google Sheet sync (optional)
+
+Keeps recipes and the shopping list the same on two phones, and logs what was bought.
+
+1. Make a new Google Sheet. Choose Extensions → Apps Script and paste [`google-sheet-script.gs`](google-sheet-script.gs).
+2. Change `SECRET` in the script to your own secret word.
+3. Deploy → New deployment → Web app. Execute as: Me. Who has access: Anyone. Copy the link.
+4. In the app: Settings → Google Sheet. Paste the link and the secret word, then press Connect.
+5. Press **Connect another phone** to send a one-tap link to the second phone.
+
+## Updating
+
+Replace `index.html` in this repository. Phones get the new version the next time they open the app with internet.
+If you change `sw.js`, `manifest.webmanifest` or the icons, also change `VERSION` at the top of `sw.js`.

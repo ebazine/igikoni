@@ -1,0 +1,2473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="author" content="Elies Bazine">
+<meta name="description" content="Take a photo of a Swedish or English recipe. Get it in Kinyarwanda and simple English, with grams, YouTube ideas and a shopping list.">
+<meta name="theme-color" content="#1F1B18">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Igikoni">
+<title>Igikoni – recipe helper</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231F1B18'/%3E%3Cpath d='M0 0L32 22L64 0ZM0 64L32 42L64 64Z' fill='%239A3A22'/%3E%3Cpath d='M10 32L32 18L54 32L32 46Z' fill='none' stroke='%23F7F6F2' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>
+/* When opened from the web link: the phone can install Igikoni like an app. */
+if (/^https?:$/.test(location.protocol)) {
+  const m = document.createElement("link"); m.rel = "manifest"; m.href = "manifest.webmanifest"; document.head.appendChild(m);
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+:root{
+  --ink:#1F1B18;
+  --wash:#EEF1EA;
+  --card:#FFFFFF;
+  --red:#9A3A22;
+  --leaf:#2E6A3B;
+  --leaf-dark:#22512C;
+  --ochre:#B7811B;
+  --muted:#5B6058;
+  --line:#D6DAD0;
+  --note:#FFF3C4;
+  --note-line:#D9B43C;
+  --radius-lg:18px;
+  --radius-sm:10px;
+  --band:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='24' viewBox='0 0 36 24'%3E%3Crect width='36' height='24' fill='%231F1B18'/%3E%3Cpath d='M0 0L18 12L36 0ZM0 24L18 12L36 24Z' fill='%239A3A22'/%3E%3Cpath d='M0 5L10.5 12L0 19M36 5L25.5 12L36 19' fill='none' stroke='%23F7F6F2' stroke-width='2'/%3E%3Cpath d='M18 3.5L5.5 12M18 20.5L5.5 12M18 3.5L30.5 12M18 20.5L30.5 12' fill='none' stroke='%231F1B18' stroke-width='1.6'/%3E%3C/svg%3E");
+  font-family:"Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:18px;
+  line-height:1.5;
+  color:var(--ink);
+  background:var(--wash);
+  -webkit-text-size-adjust:100%;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{min-height:100vh;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+body.has-timers{padding-bottom:calc(140px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--leaf-dark)}
+:focus-visible{outline:3px solid var(--leaf);outline-offset:2px;border-radius:6px}
+[hidden]{display:none!important}
+
+.band{height:24px;background:var(--band) repeat-x left center/36px 24px}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+
+/* Header */
+.top{background:var(--ink);color:#F7F6F2}
+.top .wrap{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding-top:18px;padding-bottom:18px}
+.brand h1{margin:0;font-size:40px;line-height:1;font-weight:800;letter-spacing:-0.5px}
+.brand p{margin:6px 0 0;font-size:16px;line-height:1.35;color:#D8D4CC;max-width:22em}
+.icon-btn{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 14px;border-radius:999px;border:1.5px solid #5A534C;background:transparent;color:#F7F6F2;cursor:pointer}
+.icon-btn svg{width:22px;height:22px}
+
+/* Bars inside views */
+.bar{position:sticky;top:0;z-index:5;background:var(--wash);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:8px;padding-bottom:8px}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 12px 0 6px;border:0;background:transparent;font-weight:600;cursor:pointer;color:var(--ink)}
+.back svg{width:24px;height:24px}
+
+/* Cards and buttons */
+.card{background:var(--card);border-radius:var(--radius-lg);padding:18px;margin:16px 0;box-shadow:0 1px 0 var(--line)}
+.card h2{margin:0 0 12px;font-size:22px;line-height:1.2;font-weight:800}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 18px;border-radius:14px;border:2px solid var(--ink);background:var(--card);font-weight:600;cursor:pointer;text-decoration:none;color:var(--ink);text-align:center}
+.btn svg{width:24px;height:24px;flex:none}
+.btn.primary{background:var(--leaf);border-color:var(--leaf);color:#fff;width:100%;font-size:20px;min-height:62px}
+.btn.primary:active{background:var(--leaf-dark)}
+.btn.primary:disabled{background:#AEB7AA;border-color:#AEB7AA;cursor:not-allowed}
+.btn.small{min-height:48px;font-size:16px;padding:0 14px;border-width:1.5px}
+.btn.quiet{border-color:var(--line)}
+.btn.danger{border-color:var(--red);color:var(--red)}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pick .btn{flex-direction:column;min-height:104px;font-size:18px;line-height:1.2;padding:8px;border-style:dashed}
+.pick .btn svg{width:34px;height:34px}
+.hint{color:var(--muted);font-size:16px;margin:10px 0 0}
+
+.thumbs{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.thumb{position:relative;width:88px}
+.thumb img{display:block;width:88px;height:112px;object-fit:cover;border-radius:var(--radius-sm);border:1px solid var(--line)}
+.thumb span{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+.thumb button{position:absolute;top:-8px;right:-8px;width:34px;height:34px;border-radius:50%;border:2px solid #fff;background:var(--ink);color:#fff;font-size:20px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+
+details.paste{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+details.paste summary,details.change summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--leaf-dark)}
+textarea{width:100%;min-height:140px;border:1.5px solid var(--line);border-radius:var(--radius-sm);padding:12px;resize:vertical;background:#FBFCFA}
+.go{margin-top:16px}
+
+.notice{background:var(--note);border:1.5px solid var(--note-line);border-radius:var(--radius-lg);padding:16px;margin:16px 0}
+.notice p{margin:0 0 10px}
+.notice p:last-child{margin-bottom:0}
+
+.banner{position:fixed;left:12px;right:12px;top:12px;z-index:40;max-width:616px;margin:0 auto;background:#FBE9E4;border:1.5px solid var(--red);border-radius:16px;padding:14px 14px 14px 16px;box-shadow:0 8px 24px rgba(31,27,24,.18);display:flex;gap:12px;align-items:flex-start}
+.banner p{margin:0;flex:1}
+.banner strong{color:var(--red)}
+.banner button{flex:none;min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid var(--red);background:#fff;color:var(--red);font-weight:700;cursor:pointer}
+
+/* Shopping bar on home */
+.shopbar{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:16px 0 0;padding:14px 16px;border:0;border-radius:var(--radius-lg);background:var(--leaf);color:#fff;text-align:left;cursor:pointer}
+.shopbar .t{font-weight:800;font-size:20px;line-height:1.2;display:block}
+.shopbar .d{font-size:15px;opacity:.9}
+.shopbar svg{width:26px;height:26px;flex:none}
+
+/* Recipe overview */
+.ov-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.ov-head span{color:var(--muted);font-size:16px}
+.search{width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;background:#FBFCFA;margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.chip{min-height:42px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-size:16px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.list{list-style:none;margin:10px 0 0;padding:0}
+.rrow{display:grid;grid-template-columns:44px 1fr;align-items:center;border-top:1px solid var(--line)}
+.rrow:first-child{border-top:0}
+.rrow>input{width:26px;height:26px;margin:0;justify-self:start;accent-color:var(--leaf);cursor:pointer}
+.rrow .open{width:100%;text-align:left;background:none;border:0;padding:12px 0;min-height:64px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.rrow .t{font-weight:600;line-height:1.3;display:block}
+.rrow .d{font-size:14px;color:var(--muted);display:block;margin-top:2px}
+.rrow .open svg{width:22px;height:22px;flex:none;color:var(--muted)}
+.rrow.sel{background:linear-gradient(90deg,#E4EEE2,transparent 85%)}
+.ppl{grid-column:2;display:flex;align-items:center;gap:8px;padding:0 0 12px;font-size:16px;color:var(--muted)}
+.ppl output{font-weight:800;color:var(--ink);min-width:2ch;text-align:center;font-size:18px}
+.ppl button{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--ink);background:#fff;font-size:22px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.star{color:var(--ochre)}
+.sel-bar{position:sticky;bottom:12px;margin-top:14px;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+.sel-bar .btn.primary{font-size:18px;min-height:58px}
+.empty{color:var(--muted);margin:8px 0 0}
+
+/* Working */
+.working{padding-top:40px;padding-bottom:20px}
+.loader{height:48px;border-radius:12px;background:var(--band) repeat-x 0 center/48px 32px;animation:slide 1.6s linear infinite}
+@keyframes slide{to{background-position:48px center}}
+@media (prefers-reduced-motion:reduce){.loader{animation:none}}
+.working h2{font-size:26px;line-height:1.2;margin:24px 0 6px}
+.working p{margin:0 0 6px;color:var(--muted)}
+.working .model{font-size:14px}
+
+/* Language switch */
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:12px;overflow:hidden}
+.seg button{border:0;background:transparent;min-height:44px;padding:0 10px;font-size:15px;font-weight:600;cursor:pointer}
+.seg button+button{border-left:1.5px solid var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+
+/* Recipe */
+.r-head{padding-top:18px}
+.r-head h2{font-size:30px;line-height:1.12;margin:0;font-weight:800;letter-spacing:-0.3px}
+.r-head .orig{margin:6px 0 0;color:var(--muted);font-size:16px}
+.r-head .intro{margin:10px 0 0}
+.changed{margin:10px 0 0;padding:10px 12px;border-left:4px solid var(--ochre);background:#FFF8E6;border-radius:0 10px 10px 0;font-size:16px}
+.en2{display:block;font-size:0.85em;color:var(--muted);margin-top:2px}
+h2 .en2,h3 .en2{font-weight:600}
+
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 0}
+.fact{background:var(--card);border-radius:14px;padding:8px 14px;min-height:56px;display:flex;flex-direction:column;justify-content:center}
+.fact .k{font-size:14px;color:var(--muted);line-height:1.2}
+.fact .v{font-weight:800;font-size:20px;line-height:1.2}
+.stepper{display:flex;align-items:center;gap:6px;background:var(--card);border-radius:14px;padding:4px 6px 4px 14px;min-height:56px}
+.stepper .k{font-size:14px;color:var(--muted);line-height:1.2}
+.stepper output{font-weight:800;font-size:22px;min-width:2ch;text-align:center}
+.stepper button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--ink);background:#fff;font-size:24px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.scaled{font-size:15px;color:var(--leaf-dark);margin:10px 0 0}
+.scaled .btn{min-height:40px;margin-left:4px}
+
+.sec{margin-top:26px}
+.sec>h3{font-size:24px;line-height:1.2;margin:0 0 10px;font-weight:800;padding-bottom:8px;border-bottom:3px solid var(--red)}
+.group{font-weight:800;margin:18px 0 6px;font-size:18px}
+
+.ing{display:grid;grid-template-columns:28px 92px 1fr;gap:4px 10px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.ing input{width:24px;height:24px;margin:2px 0 0;accent-color:var(--leaf)}
+.ing .amt{font-weight:800;text-align:right;font-variant-numeric:tabular-nums;line-height:1.3}
+.ing .amt small{display:block;font-weight:400;font-size:15px;color:var(--muted)}
+.ing .name{font-weight:600;line-height:1.3}
+.ing .more{grid-column:3/4;font-size:15px;color:var(--muted);line-height:1.4}
+.ing .more p{margin:4px 0 0}
+.swap{color:var(--leaf-dark)}
+.swap b{font-weight:700}
+.ing input:checked ~ .amt, .ing input:checked ~ .name{text-decoration:line-through;color:var(--muted)}
+
+ol.steps{list-style:none;margin:0;padding:0}
+ol.steps li{display:grid;grid-template-columns:44px 1fr;gap:10px;padding:14px 0;border-bottom:1px solid var(--line)}
+ol.steps .num{width:40px;height:40px;border-radius:50%;border:2px solid var(--ink);background:#fff;font-weight:800;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+ol.steps li.done .num{background:var(--leaf);border-color:var(--leaf);color:#fff}
+ol.steps li.done .txt{color:var(--muted)}
+ol.steps .txt{padding-top:6px}
+ol.steps .btn{margin-top:10px}
+
+.tips{margin:0;padding-left:22px}
+.tips li{margin:0 0 10px}
+
+.videos{display:grid;gap:10px}
+.video{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--card);text-decoration:none;color:var(--ink);border:1.5px solid var(--line);min-height:64px}
+.video svg{width:40px;height:28px;flex:none}
+.video .q{font-weight:700;line-height:1.3}
+.video .a{font-size:15px;color:var(--muted);line-height:1.35}
+
+details.change{margin-top:26px;background:var(--card);border-radius:var(--radius-lg);padding:6px 16px}
+details.change[open]{padding-bottom:16px}
+details.change textarea{min-height:90px;margin-top:10px}
+details.change .btn.primary{margin-top:12px;font-size:18px;min-height:56px}
+
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:28px 0 10px}
+.made{font-size:14px;color:var(--muted);margin:8px 0 30px}
+
+/* Shopping list */
+.sh-head{padding-top:18px}
+.sh-head h2{font-size:30px;line-height:1.12;margin:0;font-weight:800}
+.sh-head p{margin:8px 0 0;color:var(--muted);font-size:16px}
+.progress{height:10px;border-radius:99px;background:#DDE2D8;margin-top:12px;overflow:hidden}
+.progress span{display:block;height:100%;background:var(--leaf);border-radius:99px;transition:width .3s}
+@media (prefers-reduced-motion:reduce){.progress span{transition:none}}
+.si{padding:12px 0;border-bottom:1px solid var(--line)}
+.si-main{display:grid;grid-template-columns:28px 84px 1fr auto;gap:4px 10px;align-items:start;cursor:pointer}
+.si-main input{width:24px;height:24px;margin:2px 0 0;accent-color:var(--leaf)}
+.si .amt{font-weight:800;text-align:right;font-variant-numeric:tabular-nums;line-height:1.3}
+.si .amt small{display:block;font-weight:400;font-size:15px;color:var(--muted)}
+.si .name{font-weight:600;line-height:1.3}
+.si .from{grid-column:3/5;font-size:14px;color:var(--muted);line-height:1.35}
+.si.got .amt,.si.got .name{text-decoration:line-through;color:var(--muted)}
+.si .del{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font-size:20px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.price{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:8px;font-size:15px;color:var(--muted)}
+.price input{width:120px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:0 10px;text-align:right;background:#FBFCFA;font-variant-numeric:tabular-nums}
+.addrow{display:flex;gap:8px;margin-top:12px}
+.addrow input{flex:1;min-width:0;min-height:50px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;background:#FBFCFA}
+.total{display:flex;justify-content:space-between;align-items:baseline;margin-top:22px;padding:14px 16px;background:var(--card);border-radius:14px}
+.total b{font-size:24px;font-variant-numeric:tabular-nums}
+
+/* Settings */
+label.f{display:block;font-weight:600;margin:16px 0 6px}
+.input{width:100%;min-height:52px;border:1.5px solid var(--line);border-radius:var(--radius-sm);padding:0 12px;background:#FBFCFA}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row .input{flex:1 1 200px}
+.ok{color:var(--leaf-dark);font-weight:600}
+.bad{color:var(--red);font-weight:600}
+.small-print{font-size:15px;color:var(--muted)}
+
+/* Timers */
+.timers{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:grid;gap:8px;pointer-events:none}
+.timer{pointer-events:auto;max-width:616px;margin:0 auto;width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--ink);color:#fff;border-radius:16px;padding:10px 10px 10px 16px;box-shadow:0 6px 20px rgba(31,27,24,.25)}
+.timer .tt{font-size:15px;line-height:1.2}
+.timer .clock{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.timer button{min-height:48px;padding:0 16px;border-radius:12px;border:1.5px solid #fff;background:transparent;color:#fff;font-weight:600;cursor:pointer}
+.timer.ring{background:var(--red);animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.02)}}
+@media (prefers-reduced-motion:reduce){.timer.ring{animation:none}}
+
+.listen{display:inline-flex;align-items:center;gap:8px}
+.listen svg{width:22px;height:22px}
+.listen[aria-busy="true"]{opacity:.7}
+.listen.playing{background:var(--ink);color:#fff;border-color:var(--ink)}
+.sec-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;padding-bottom:8px;border-bottom:3px solid var(--red)}
+.sec-head h3{font-size:24px;line-height:1.2;margin:0;font-weight:800}
+.step-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+ol.steps .step-btns .btn{margin-top:0}
+.sync-line{font-size:14px;color:var(--muted);margin:14px 0 0}
+.sync-line.bad{color:var(--red);font-weight:600}
+.steps-list{margin:8px 0 0;padding-left:22px;font-size:16px}
+.steps-list li{margin:0 0 6px}
+code{font-size:15px;background:#F1F3EE;padding:1px 5px;border-radius:5px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;max-width:90vw;font-size:16px;box-shadow:0 6px 20px rgba(31,27,24,.25)}
+body.has-timers .toast{bottom:calc(120px + env(safe-area-inset-bottom))}
+</style>
+</head>
+<body>
+<noscript><p style="padding:20px">This app needs JavaScript. Please open it in Chrome.</p></noscript>
+
+<!-- HOME -->
+<section id="v-home">
+  <header class="top">
+    <div class="band" aria-hidden="true"></div>
+    <div class="wrap">
+      <div class="brand">
+        <h1>Igikoni</h1>
+        <p>Take a photo of a recipe. Get it in Kinyarwanda, with grams.</p>
+      </div>
+      <button class="icon-btn" id="open-settings" type="button" aria-label="Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        <span>Settings</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="notice" id="connect-notice" hidden>
+      <p><strong>Connect this phone to the Google Sheet?</strong> Recipes and the shopping list will be the same on both phones.</p>
+      <p class="row"><button class="btn small" type="button" id="connect-yes">Connect</button><button class="btn small quiet" type="button" id="connect-no">Not now</button></p>
+    </div>
+
+    <div class="notice" id="install-notice" hidden>
+      <p><strong>Put Igikoni on the home screen.</strong> Then it opens like an app, and saved recipes work without internet.</p>
+      <p class="row"><button class="btn small" type="button" id="install-yes">Add to home screen</button><button class="btn small quiet" type="button" id="install-no">Not now</button></p>
+    </div>
+
+    <div class="notice" id="setup-notice" hidden>
+      <p><strong>One-time setup is needed.</strong> The app needs a Gemini key before it can read recipes.</p>
+      <p><button class="btn small" type="button" id="setup-go">Open Settings</button></p>
+    </div>
+
+    <button class="shopbar" type="button" id="shopbar" hidden>
+      <span><span class="t">Shopping list</span><span class="d" id="shopbar-d"></span></span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 2-1.5L21 8H6"/></svg>
+    </button>
+
+    <div class="card">
+      <h2>New recipe</h2>
+      <div class="pick">
+        <label class="btn" for="in-camera">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          Take photo
+        </label>
+        <label class="btn" for="in-gallery">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          Choose photo
+        </label>
+      </div>
+      <input id="in-camera" type="file" accept="image/*" capture="environment" hidden>
+      <input id="in-gallery" type="file" accept="image/*" multiple hidden>
+      <div class="thumbs" id="thumbs"></div>
+      <p class="hint" id="pages-hint">Recipe on two pages? Add one photo for each page.</p>
+
+      <details class="paste" id="paste-box">
+        <summary>Type or paste a recipe, or a web link</summary>
+        <textarea id="in-text" placeholder="Paste the recipe text here, or a link like https://www.ica.se/recept/..."></textarea>
+      </details>
+
+      <div class="go">
+        <button class="btn primary" id="make" type="button" disabled>Make my recipe</button>
+      </div>
+    </div>
+
+    <div class="card" id="overview">
+      <div class="ov-head"><h2>My recipes</h2><span id="ov-count"></span></div>
+      <input class="search" id="q" type="search" placeholder="Find a recipe" aria-label="Find a recipe" hidden>
+      <div class="chips" id="ov-chips"></div>
+      <p class="hint" id="ov-hint" hidden>Tick the recipes you will cook. Then make one shopping list.</p>
+      <ul class="list" id="saved"></ul>
+      <p class="empty" id="saved-empty">Recipes you make are saved here.</p>
+      <div class="sel-bar" id="sel-bar" hidden>
+        <button class="btn primary" id="make-list" type="button"></button>
+        <button class="btn small quiet" id="clear-sel" type="button">Clear</button>
+      </div>
+      <p class="sync-line" id="sync-line" hidden></p>
+    </div>
+  </div>
+</section>
+
+<!-- WORKING -->
+<section id="v-working" hidden>
+  <div class="wrap working" aria-live="polite">
+    <div class="loader" aria-hidden="true"></div>
+    <h2 id="w-title">Reading your recipe</h2>
+    <p id="w-msg">This can take up to one minute.</p>
+    <p class="model" id="w-model"></p>
+    <p style="margin-top:20px"><button class="btn small" id="w-cancel" type="button">Cancel</button></p>
+  </div>
+</section>
+
+<!-- RECIPE -->
+<section id="v-recipe" hidden>
+  <div class="bar">
+    <div class="wrap">
+      <button class="back" type="button" data-back>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        Back
+      </button>
+      <div class="seg" role="group" aria-label="Language">
+        <button type="button" data-lang="rw">Kinyarwanda</button>
+        <button type="button" data-lang="en">English</button>
+        <button type="button" data-lang="both">Both</button>
+      </div>
+    </div>
+  </div>
+  <div class="wrap" id="recipe"></div>
+</section>
+
+<!-- SHOPPING LIST -->
+<section id="v-shop" hidden>
+  <div class="bar">
+    <div class="wrap">
+      <button class="back" type="button" data-back>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        Back
+      </button>
+      <div class="seg" role="group" aria-label="Language">
+        <button type="button" data-lang="rw">Kinyarwanda</button>
+        <button type="button" data-lang="en">English</button>
+        <button type="button" data-lang="both">Both</button>
+      </div>
+    </div>
+  </div>
+  <div class="wrap" id="shop"></div>
+</section>
+
+<!-- SETTINGS -->
+<section id="v-settings" hidden>
+  <div class="bar">
+    <div class="wrap">
+      <button class="back" type="button" data-back>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        Back
+      </button>
+      <strong>Settings</strong>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="notice" id="storage-warning" hidden>
+      <p><strong>This phone cannot save settings when the file is opened this way.</strong> The key and recipes will be lost when the page closes. Open the app from a web link (https) instead, or put the key inside the file (see the top of the code).</p>
+    </div>
+
+    <div class="card">
+      <h2>Gemini key</h2>
+      <p class="small-print">The app uses Google Gemini to read the photo and translate. The key is saved only on this phone. Get a key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>.</p>
+      <label class="f" for="s-key">Key</label>
+      <div class="row">
+        <input class="input" id="s-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste the key here">
+        <button class="btn small quiet" id="s-show" type="button">Show</button>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn small" id="s-save" type="button">Save and test key</button>
+      </div>
+      <p id="s-status" aria-live="polite"></p>
+
+      <label class="f" for="s-model">Model</label>
+      <select class="input" id="s-model"></select>
+      <p class="small-print">Automatic tries the best Flash model first. If Google is busy, it tries twice and then moves to the next model.</p>
+    </div>
+
+    <div class="card">
+      <h2>Read aloud</h2>
+      <label class="f" for="s-voice">Voice</label>
+      <select class="input" id="s-voice">
+        <option value="Kore">Woman's voice</option>
+        <option value="Charon">Man's voice</option>
+      </select>
+      <p class="small-print">Press “Listen” on a recipe to hear it. Kinyarwanda is read when Kinyarwanda or Both is chosen. It uses the Gemini key and needs internet.</p>
+    </div>
+
+    <div class="card">
+      <h2>Google Sheet</h2>
+      <p class="small-print">Keep recipes and the shopping list the same on two phones. The Sheet also shows what was bought and the price paid.</p>
+      <label class="f" for="s-sheet-url">Script link</label>
+      <input class="input" id="s-sheet-url" type="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec">
+      <label class="f" for="s-sheet-secret">Secret word</label>
+      <input class="input" id="s-sheet-secret" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <div class="row" style="margin-top:12px">
+        <button class="btn small" id="s-sheet-save" type="button">Connect</button>
+        <button class="btn small quiet" id="s-sheet-sync" type="button" hidden>Sync now</button>
+      </div>
+      <p id="s-sheet-status" aria-live="polite"></p>
+      <div class="row" id="s-sheet-more" hidden>
+        <button class="btn small quiet" id="s-sheet-share" type="button">Connect another phone</button>
+        <button class="btn small danger" id="s-sheet-off" type="button">Disconnect</button>
+      </div>
+      <details class="paste">
+        <summary>How to set it up (once, on a computer)</summary>
+        <ol class="steps-list">
+          <li>Make a new Google Sheet.</li>
+          <li>In the Sheet: Extensions → Apps Script. Paste the Igikoni script and choose a secret word in it.</li>
+          <li>Deploy → New deployment → Web app. Execute as: Me. Who has access: Anyone. Copy the link.</li>
+          <li>Paste the link and the secret word here and press Connect.</li>
+          <li>For the second phone, press “Connect another phone” and send it.</li>
+        </ol>
+      </details>
+    </div>
+
+    <div class="card">
+      <h2>Our home</h2>
+      <label class="f" for="s-family">How many people usually eat?</label>
+      <select class="input" id="s-family"></select>
+      <p class="small-print">Recipes and shopping lists start with this number. You can still change it for each recipe.</p>
+    </div>
+
+    <div class="card">
+      <h2>Move or back up recipes</h2>
+      <p class="small-print" id="s-count"></p>
+      <div class="row">
+        <button class="btn small" id="s-export" type="button">Send all recipes</button>
+        <label class="btn small quiet" for="s-import">Add recipes from a file</label>
+        <input id="s-import" type="file" accept="application/json,.json" hidden>
+      </div>
+      <p class="small-print">Send the file by WhatsApp to another phone. On that phone, open Igikoni and press “Add recipes from a file”.</p>
+      <p id="s-import-status" aria-live="polite"></p>
+      <p style="margin-top:18px"><button class="btn small danger" id="s-clear" type="button">Delete all saved recipes</button></p>
+    </div>
+    <p class="small-print" style="margin:0 0 30px">Igikoni 1.3</p>
+  </div>
+</section>
+
+<div class="timers" id="timers" aria-live="assertive"></div>
+
+<script>
+/* ===========================================================
+   Igikoni – recipe helper (v1.1)
+   Optional: put a Gemini API key between the quotes below ONLY
+   if this file stays private on the cook's phone. Never put a
+   key here if you host the file on a public website.
+   =========================================================== */
+const BUILT_IN_KEY = "";
+
+const API = "https://generativelanguage.googleapis.com/v1beta";
+const FALLBACK_MODELS = ["gemini-3.8-flash","gemini-3.7-flash","gemini-3.6-flash","gemini-3.5-flash","gemini-2.5-flash","gemini-flash-latest"];
+const K = {
+  key: "igikoni.key", model: "igikoni.model", lang: "igikoni.lang", recipes: "igikoni.recipes",
+  models: "igikoni.models", family: "igikoni.family", sel: "igikoni.sel", shop: "igikoni.shop",
+  prices: "igikoni.prices", favOnly: "igikoni.favonly", voice: "igikoni.voice",
+  sync: "igikoni.sync", since: "igikoni.since", dirty: "igikoni.dirty", tomb: "igikoni.tomb",
+  shopStamp: "igikoni.shopstamp", shopDirty: "igikoni.shopdirty", pq: "igikoni.pq", syncInfo: "igikoni.syncinfo"
+};
+const AISLES = ["veg", "meat", "dairy", "dry", "bread", "spice", "drink", "other"];
+
+/* ---------- storage that survives phones that block it ---------- */
+const store = (() => {
+  const mem = {};
+  let ok = true;
+  try { localStorage.setItem("__igk","1"); localStorage.removeItem("__igk"); } catch (e) { ok = false; }
+  return {
+    ok,
+    get(k, d) {
+      try { const v = ok ? localStorage.getItem(k) : mem[k]; return v == null ? d : JSON.parse(v); }
+      catch (e) { return d; }
+    },
+    set(k, v) {
+      const s = JSON.stringify(v);
+      try { if (ok) localStorage.setItem(k, s); else mem[k] = s; return true; }
+      catch (e) { mem[k] = s; return false; }
+    },
+    del(k) { try { if (ok) localStorage.removeItem(k); } catch (e) {} delete mem[k]; }
+  };
+})();
+
+/* ---------- small helpers ---------- */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k === "text") el.textContent = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids.flat()) {
+    if (kid == null || kid === false || kid === "") continue;
+    el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  }
+  return el;
+}
+function svg(viewBox, inner) {
+  const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  s.setAttribute("viewBox", viewBox); s.setAttribute("aria-hidden", "true");
+  s.innerHTML = inner;
+  return s;
+}
+const chevron = () => svg("0 0 24 24", '<path d="M9 18l6-6-6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>');
+const clockIcon = () => svg("0 0 24 24", '<circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9v4l2.5 2.5M9 2h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>');
+const ytIcon = () => svg("0 0 40 28", '<rect width="40" height="28" rx="8" fill="#9A3A22"/><path d="M16 8l10 6-10 6z" fill="#fff"/>');
+
+function toast(msg, ms = 2600) {
+  const t = h("div", {class: "toast", role: "status"}, msg);
+  document.body.append(t);
+  setTimeout(() => t.remove(), ms);
+}
+function alertBox(msg) {
+  const old = $("#banner"); if (old) old.remove();
+  const b = h("div", {class: "banner", id: "banner", role: "alert"},
+    h("p", null, h("strong", {text: "Something went wrong. "}), msg),
+    h("button", {type: "button", onclick: () => b.remove()}, "OK"));
+  document.body.append(b);
+}
+/* A button that needs two taps (for deleting things). */
+function twoTap(btn, firstText, secondText, action) {
+  let armed = false, t;
+  btn.addEventListener("click", () => {
+    if (!armed) {
+      armed = true; btn.textContent = secondText;
+      t = setTimeout(() => { armed = false; btn.textContent = firstText; }, 4000);
+      return;
+    }
+    clearTimeout(t); armed = false; btn.textContent = firstText;
+    action();
+  });
+}
+class AppError extends Error {
+  constructor(kind, msg, status) { super(msg); this.kind = kind; this.status = status; }
+}
+const getKey = () => (store.get(K.key, "") || BUILT_IN_KEY || "").trim();
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function fmtDate(ts) {
+  try { return new Date(ts).toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric"}); }
+  catch (e) { return ""; }
+}
+function fmtNum(v) { return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
+function fmtRwf(v) { return fmtNum(Math.round(v)) + " RWF"; }
+
+/* ---------- recipes in storage ---------- */
+const allRecipes = () => store.get(K.recipes, []);
+const findRecipe = id => allRecipes().find(x => x.id === id);
+function saveRecipes(list) {
+  if (!store.set(K.recipes, list)) toast("Phone storage is full. Delete old recipes.");
+}
+function updateRecipe(id, patch) {
+  const list = allRecipes();
+  const r = list.find(x => x.id === id);
+  if (!r) return null;
+  Object.assign(r, patch, {updated: Date.now()});
+  saveRecipes(list);
+  markDirty([id]);
+  return r;
+}
+/* Delete recipes here and (when connected) in the Google Sheet. */
+function deleteRecipes(ids) {
+  const set = new Set(ids);
+  saveRecipes(allRecipes().filter(x => !set.has(x.id)));
+  const tomb = store.get(K.tomb, {}), now = Date.now();
+  for (const id of ids) tomb[id] = now;
+  store.set(K.tomb, tomb);
+  const sel = store.get(K.sel, {}); for (const id of ids) delete sel[id]; store.set(K.sel, sel);
+  markDirty(ids);
+}
+function familySize() { const n = store.get(K.family, 0); return n > 0 ? n : 0; }
+function defaultPeople(d) { return familySize() || d.servings; }
+
+/* ---------- state ---------- */
+const state = {
+  images: [],
+  lang: store.get(K.lang, "rw"),
+  current: null,
+  labels: {},
+  servings: null,
+  checks: {},
+  timers: [],
+  wake: null,
+  vid: null,
+  wantWake: false,
+  abort: null,
+  leftWorking: false,
+  pendingError: null,
+  pendingConnect: null,
+  query: "",
+  favOnly: store.get(K.favOnly, false),
+  syncing: false,
+  syncAgain: false,
+  syncTimer: null
+};
+
+/* ===========================================================
+   NAVIGATION (the phone's back button works everywhere)
+   =========================================================== */
+const VIEWS = ["home", "working", "recipe", "shop", "settings"];
+function show(v, push = true, extra = {}) {
+  for (const name of VIEWS) $("#v-" + name).hidden = name !== v;
+  window.scrollTo(0, 0);
+  if (push && v !== "home") history.pushState(Object.assign({v}, extra), "");
+  if (v === "home") renderHome();
+  if (v !== "recipe") { releaseWake(); stopSpeech(); }
+}
+function route(s) {
+  s = s || {v: "home"};
+  if (s.v === "recipe" && s.id && findRecipe(s.id)) openRecipe(s.id, false);
+  else if (s.v === "shop" && store.get(K.shop, null)) openShop(false);
+  else if (s.v === "settings") openSettings(false);
+  else show("home", false);
+}
+window.addEventListener("popstate", e => {
+  if (!$("#v-working").hidden) {
+    state.leftWorking = true;
+    if (state.abort) state.abort.abort();
+  }
+  route(e.state);
+  if (state.pendingError) { alertBox(state.pendingError); state.pendingError = null; }
+});
+$$("[data-back]").forEach(b => b.addEventListener("click", () => history.back()));
+$$("[data-lang]").forEach(b => b.addEventListener("click", () => {
+  state.lang = b.dataset.lang;
+  store.set(K.lang, state.lang);
+  if (!$("#v-recipe").hidden) renderRecipe();
+  if (!$("#v-shop").hidden) renderShop();
+}));
+function markLang() {
+  $$("[data-lang]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === state.lang)));
+}
+
+/* ===========================================================
+   HOME
+   =========================================================== */
+function renderHome() {
+  $("#setup-notice").hidden = !!getKey();
+  renderThumbs();
+  renderShopBar();
+  renderOverview();
+  renderSyncLine();
+}
+function renderShopBar() {
+  const list = store.get(K.shop, null);
+  const bar = $("#shopbar");
+  if (!list) { bar.hidden = true; return; }
+  const all = list.items.length + list.extras.length;
+  const got = list.items.filter(i => i.got).length + list.extras.filter(i => i.got).length;
+  $("#shopbar-d").textContent = all - got === 0 ? "Everything is bought." : (all - got) + " of " + all + " still to buy";
+  bar.hidden = false;
+}
+$("#shopbar").addEventListener("click", () => openShop());
+
+function recipeTitle(d) {
+  return state.lang === "en" ? (d.title_en || d.title_original) : (d.title_rw || d.title_en || d.title_original);
+}
+function renderOverview() {
+  const recipes = allRecipes();
+  const sel = pruneSelection(recipes);
+  const ul = $("#saved");
+  ul.textContent = "";
+  $("#ov-count").textContent = recipes.length ? String(recipes.length) : "";
+  $("#q").hidden = recipes.length < 4;
+  $("#ov-hint").hidden = recipes.length === 0;
+  $("#saved-empty").hidden = recipes.length > 0;
+
+  // Favourites chip
+  const chips = $("#ov-chips");
+  chips.textContent = "";
+  const favCount = recipes.filter(r => r.fav).length;
+  if (favCount) {
+    chips.append(h("button", {type: "button", class: "chip", "aria-pressed": String(state.favOnly), onclick: () => {
+      state.favOnly = !state.favOnly; store.set(K.favOnly, state.favOnly); renderOverview();
+    }}, "★ Favourites (" + favCount + ")"));
+  }
+
+  const q = state.query.trim().toLowerCase();
+  let shown = 0;
+  for (const r of recipes) {
+    const d = r.data;
+    if (state.favOnly && !r.fav) continue;
+    if (q && ![d.title_en, d.title_rw, d.title_original, r.notes].join(" ").toLowerCase().includes(q)) continue;
+    shown++;
+    const title = recipeTitle(d) || "Recipe";
+    const sub = (state.lang !== "en" && d.title_en && d.title_en !== title) ? d.title_en : (d.title_original || "");
+    const ticked = sel[r.id] != null;
+    const cb = h("input", {type: "checkbox", "aria-label": "Add " + (d.title_en || title) + " to the shopping list"});
+    cb.checked = ticked;
+    cb.addEventListener("change", () => {
+      const s = store.get(K.sel, {});
+      if (cb.checked) s[r.id] = defaultPeople(d); else delete s[r.id];
+      store.set(K.sel, s);
+      renderOverview();
+    });
+    const li = h("li", {class: "rrow" + (ticked ? " sel" : ""), id: "row-" + r.id},
+      cb,
+      h("button", {type: "button", class: "open", onclick: () => openRecipe(r.id)},
+        h("span", null,
+          h("span", {class: "t"}, r.fav ? h("span", {class: "star", "aria-label": "Favourite"}, "★ ") : null, title),
+          h("span", {class: "d", text: [sub, fmtDate(r.created)].filter(Boolean).join(", ")})),
+        chevron())
+    );
+    if (ticked) {
+      const out = h("output", null, String(sel[r.id]));
+      const step = n => {
+        const s = store.get(K.sel, {});
+        s[r.id] = Math.max(1, Math.min(60, (s[r.id] || defaultPeople(d)) + n));
+        store.set(K.sel, s);
+        out.textContent = String(s[r.id]);
+        renderSelBar();
+      };
+      li.append(h("div", {class: "ppl"}, "People",
+        h("button", {type: "button", "aria-label": "Fewer people", onclick: () => step(-1)}, "−"),
+        out,
+        h("button", {type: "button", "aria-label": "More people", onclick: () => step(1)}, "+")));
+    }
+    ul.append(li);
+  }
+  if (recipes.length && !shown) ul.append(h("li", {class: "empty", text: "No recipe matches."}));
+  renderSelBar();
+}
+function pruneSelection(recipes) {
+  const s = store.get(K.sel, {});
+  const ids = new Set(recipes.map(r => r.id));
+  let changed = false;
+  for (const id of Object.keys(s)) if (!ids.has(id)) { delete s[id]; changed = true; }
+  if (changed) store.set(K.sel, s);
+  return s;
+}
+function renderSelBar() {
+  const n = Object.keys(store.get(K.sel, {})).length;
+  const hasList = !!store.get(K.shop, null);
+  $("#sel-bar").hidden = n === 0;
+  $("#make-list").textContent = (hasList ? "Update shopping list" : "Make shopping list") + " (" + n + ")";
+}
+$("#q").addEventListener("input", e => { state.query = e.target.value; renderOverview(); });
+$("#make-list").addEventListener("click", () => { buildShopping(); openShop(); });
+$("#clear-sel").addEventListener("click", () => { store.set(K.sel, {}); renderOverview(); });
+
+function renderThumbs() {
+  const box = $("#thumbs");
+  box.textContent = "";
+  state.images.forEach((img, i) => {
+    box.append(h("div", {class: "thumb"},
+      h("img", {src: img.dataUrl, alt: "Recipe photo, page " + (i + 1)}),
+      h("span", {text: "Page " + (i + 1)}),
+      h("button", {type: "button", "aria-label": "Remove page " + (i + 1), onclick: () => { state.images.splice(i, 1); renderThumbs(); }}, "×")));
+  });
+  $("#pages-hint").textContent = state.images.length
+    ? "More pages? Take or choose another photo."
+    : "Recipe on two pages? Add one photo for each page.";
+  updateMake();
+}
+function updateMake() {
+  $("#make").disabled = !(state.images.length || $("#in-text").value.trim());
+}
+$("#in-text").addEventListener("input", updateMake);
+$("#open-settings").addEventListener("click", () => openSettings());
+$("#setup-go").addEventListener("click", () => openSettings());
+
+async function addFiles(files) {
+  for (const f of Array.from(files || [])) {
+    if (state.images.length >= 6) { toast("Six photos is the most for one recipe."); break; }
+    try { state.images.push(await shrink(f)); }
+    catch (e) { alertBox("This photo could not be opened. Try again, or take a screenshot of it and choose that."); }
+  }
+  renderThumbs();
+}
+["#in-camera", "#in-gallery"].forEach(id => {
+  $(id).addEventListener("change", async e => { await addFiles(e.target.files); e.target.value = ""; });
+});
+
+/* Make photos smaller before sending (faster on mobile data). */
+function shrink(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const max = 2000;
+        const w = img.naturalWidth, hgt = img.naturalHeight;
+        const s = Math.min(1, max / Math.max(w, hgt));
+        const c = document.createElement("canvas");
+        c.width = Math.round(w * s); c.height = Math.round(hgt * s);
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        const dataUrl = c.toDataURL("image/jpeg", 0.85);
+        resolve({dataUrl, b64: dataUrl.split(",")[1]});
+      } catch (e) { reject(e); }
+      finally { URL.revokeObjectURL(url); }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("image")); };
+    img.src = url;
+  });
+}
+
+/* ===========================================================
+   GEMINI
+   =========================================================== */
+const PROMPT = `You are a careful kitchen assistant for a home cook in Kigali, Rwanda. Her first language is Kinyarwanda. She reads simple English. She cooks for a family.
+
+You get ONE recipe, as photos (maybe several pages of the same recipe), as typed text, or on a web page. It is usually in Swedish or English, but can be in another language.
+
+Your job:
+A. Read the whole recipe carefully, including handwritten notes.
+B. Rewrite it in very simple English AND in Kinyarwanda.
+C. Give every amount in grams.
+D. Prepare each ingredient for a shopping list.
+E. Suggest YouTube searches for inspiration.
+
+Return ONLY one JSON object. No markdown, no comments. Use exactly this shape:
+{
+  "title_original": "dish name as written in the recipe",
+  "title_en": "simple English name",
+  "title_rw": "Kinyarwanda name",
+  "source_language": "Swedish",
+  "intro_en": "1-2 short sentences: what this dish is and how it tastes",
+  "intro_rw": "",
+  "servings": 4,
+  "servings_guessed": false,
+  "prep_minutes": 15,
+  "cook_minutes": 30,
+  "oven": {"celsius": 200, "fan": false, "note_en": "", "note_rw": ""},
+  "ingredients": [
+    {"group_en": "For the sauce (or empty)", "group_rw": "", "name_en": "milk", "name_rw": "amata", "original": "2 dl mjölk", "grams": 206, "ml": 200, "count": null, "help_en": "", "help_rw": "", "swap_en": "", "swap_rw": "", "shop_en": "milk", "shop_rw": "amata", "aisle": "dairy", "pantry": false}
+  ],
+  "steps": [{"en": "", "rw": "", "minutes": null}],
+  "tips": [{"en": "", "rw": ""}],
+  "youtube": [{"query": "", "about_en": "", "about_rw": ""}],
+  "problems_en": "",
+  "problems_rw": "",
+  "change_en": "",
+  "change_rw": "",
+  "labels_rw": {"ingredients": "", "steps": "", "tips": "", "videos": "", "people": "", "prep": "", "cook": "", "oven": "", "recipe_said": "", "local_swap": "", "check_this": "", "shopping": "", "check_home": "", "aisle_veg": "", "aisle_meat": "", "aisle_dairy": "", "aisle_dry": "", "aisle_bread": "", "aisle_spice": "", "aisle_drink": "", "aisle_other": ""}
+}
+
+RULES
+
+Simple English
+- Short sentences, at most about 15 words. Everyday words. One action per step.
+- Explain cooking words in plain words. Example: "simmer" = "cook on low heat with small bubbles". "fold in" = "mix gently with a spoon".
+- Keep the steps in the same order as the recipe. Split long steps into smaller ones.
+
+Kinyarwanda
+- Natural Kinyarwanda as people speak it in Rwanda today. Simple words a cook uses at home.
+- Same meaning as the English. Do not add or remove information.
+- If a food has no common Kinyarwanda name, use the name used in Kigali markets and shops (often English or French), for example "broccoli" or "crème fraîche".
+- Fill every *_rw field that has English text, and every labels_rw value.
+
+Grams
+- "grams" is the weight of the amount in the recipe, as a number. Convert with the right weight for that food, not the weight of water.
+- Swedish units: 1 dl = 100 ml, 1 cl = 10 ml, 1 msk = 15 ml, 1 tsk = 5 ml, 1 krm = 1 ml, st = pieces, nypa = pinch, förp/paket = package (use a normal Swedish package size and say so in help).
+- English units: 1 US cup = 240 ml, 1 metric cup = 250 ml, 1 tbsp = 15 ml, 1 tsp = 5 ml, 1 oz = 28 g, 1 lb = 454 g, 1 stick of butter = 113 g, 1 fl oz = 30 ml. American recipes use US cups; UK and Australian recipes use metric cups.
+- Weights per 1 dl: wheat flour 60 g, white sugar 85 g, icing sugar 60 g, brown sugar 75 g, rice 85 g, oats 35 g, butter 95 g, grated cheese 40 g, milk 103 g, cream 100 g, oil 90 g, honey 140 g. Per 1 tsp: salt 6 g, baking powder 4 g, ground spice 2 g, sugar 4 g. Per 1 US cup: flour 125 g, sugar 200 g, butter 227 g, rice 185 g.
+- Liquids (water, milk, cream, stock, oil, juice, wine): also give "ml".
+- Food counted by the piece (eggs, onions, garlic cloves, tomatoes, carrots, chicken pieces): set "count" AND give an approximate "grams".
+- "To taste", "a pinch" or no amount: set grams, ml and count to null and say what to do in help (for example "add a little, taste, add more if needed").
+- Amounts under 15 g: put a spoon guide in help, for example "about 1 teaspoon".
+- "original" is the amount and food exactly as written in the recipe.
+
+Shopping
+- shop_en: the plain name to buy, singular, lowercase, without cutting or cooking words (for example "onion", "garlic", "minced beef", "cream", "wheat flour"). The same food must always get the same shop_en, in every recipe.
+- shop_rw: the same name in Kinyarwanda.
+- aisle: one of "veg" (vegetables, fruit, fresh herbs), "meat" (meat, chicken, fish), "dairy" (milk, cream, butter, cheese, yogurt, eggs), "dry" (flour, rice, pasta, sugar, dry beans, oil, vinegar, sauces, tins, jam), "bread", "spice" (salt, pepper, spices, dried herbs, stock cubes), "drink", "other".
+- pantry: true only for basics most kitchens already have: salt, black pepper, cooking oil, white sugar, water. Otherwise false.
+
+Temperature and time
+- Oven temperature in °C only. Convert from °F or gas mark. Swedish recipes are already in °C. Set fan to true if the recipe says fan, varmluft or convection.
+- If no oven is used, set "oven" to null.
+- prep_minutes and cook_minutes: from the recipe, or a sensible estimate.
+- In each step, set "minutes" when the step has a cooking, baking, resting or waiting time (use the longest time if it is a range). Otherwise null.
+
+Servings
+- servings: how many people the recipe feeds. If it is not written, estimate it and set servings_guessed to true.
+
+Rwanda swaps
+- Only if a food is hard to find or very expensive in Kigali, give ONE easy local alternative in swap_en and swap_rw (for example: filmjölk or buttermilk = ikivuguto; crème fraîche or sour cream = thick plain yogurt; potato starch = maize starch). Leave them empty for normal foods.
+
+Honesty
+- Do not invent ingredients, amounts or steps. If something is unclear or cannot be read, give your best reading and explain in problems_en and problems_rw which part to check.
+- tips: 0 to 4 short practical tips for this dish (serving, storing, common mistakes). Only useful ones.
+- change_en and change_rw stay empty unless you are asked to change a recipe.
+
+YouTube
+- 3 short search phrases that will find good cooking videos: first the dish name in English plus "recipe"; then the dish name in the original language plus the word for recipe, if the original is not English (for example Swedish plus "recept"); then one for the hardest technique in the recipe (for example "how to make a roux"). about_en and about_rw say in a few words what the videos will show.
+
+Not a recipe
+- If the input is not a food recipe, return only: {"not_a_recipe": true, "problems_en": "...", "problems_rw": "..."}`;
+
+async function listModels(key) {
+  const r = await fetch(API + "/models?pageSize=1000", {headers: {"x-goog-api-key": key}});
+  if (!r.ok) throw await apiError(r);
+  const j = await r.json();
+  return (j.models || [])
+    .filter(m => (m.supportedGenerationMethods || []).includes("generateContent"))
+    .map(m => String(m.name || "").replace(/^models\//, ""));
+}
+/* Best value first: newest Flash, then Flash-Lite. Skip audio, image, video and special models. */
+function rankModels(names) {
+  const skip = /(tts|live|image|audio|transcrib|omni|robotic|embed|aqa|learnlm|gemma|imagen|veo|computer|translate|banana|-exp|experimental|thinking|nano)/i;
+  return names
+    .filter(n => /^gemini-/.test(n) && /flash/.test(n) && !skip.test(n))
+    .map(n => {
+      const v = parseFloat((n.match(/^gemini-(\d+(?:\.\d+)?)/) || [])[1] || "0");
+      let score = v * 10;
+      if (/lite/.test(n)) score -= 15;
+      if (/preview/.test(n)) score -= 3;
+      if (/-\d{2}-\d{4}$|-\d{3}$/.test(n)) score -= 2;
+      if (/latest/.test(n)) score = Math.max(score, 1);
+      return {n, score};
+    })
+    .sort((a, b) => b.score - a.score)
+    .map(x => x.n);
+}
+async function modelChain(key) {
+  const chosen = store.get(K.model, "auto");
+  let ranked = [];
+  const cache = store.get(K.models, null);
+  if (cache && cache.key === key.slice(-6) && Date.now() - cache.at < 86400000) ranked = cache.list;
+  else {
+    try {
+      ranked = rankModels(await listModels(key));
+      if (ranked.length) store.set(K.models, {key: key.slice(-6), at: Date.now(), list: ranked});
+    } catch (e) {
+      if (e.kind === "key") throw e;
+      ranked = [];
+    }
+  }
+  const chain = [];
+  if (chosen && chosen !== "auto") chain.push(chosen);
+  for (const m of (ranked.length ? ranked : FALLBACK_MODELS).slice(0, 4)) chain.push(m);
+  if (!ranked.length) chain.push(...FALLBACK_MODELS.slice(4));
+  return [...new Set(chain)];
+}
+async function apiError(r) {
+  let msg = "";
+  try { const j = await r.json(); msg = (j.error && j.error.message) || ""; } catch (e) {}
+  const s = r.status;
+  if (s === 400 && /api key|API_KEY/i.test(msg)) return new AppError("key", msg, s);
+  if (s === 401 || s === 403) return new AppError("key", msg, s);
+  if (s === 404) return new AppError("model", msg, s);
+  if (s === 429 || s >= 500) return new AppError("busy", msg, s);
+  return new AppError("other", msg || ("Error " + s), s);
+}
+async function callModel(model, key, parts, signal, useLinkTool) {
+  const body = {
+    contents: [{role: "user", parts}],
+    generationConfig: {temperature: 0.2, maxOutputTokens: 16384}
+  };
+  if (useLinkTool) body.tools = [{url_context: {}}];        // lets Gemini open the web page
+  else body.generationConfig.responseMimeType = "application/json";
+  const r = await fetch(API + "/models/" + encodeURIComponent(model) + ":generateContent", {
+    method: "POST",
+    headers: {"Content-Type": "application/json", "x-goog-api-key": key},
+    body: JSON.stringify(body),
+    signal
+  });
+  if (!r.ok) throw await apiError(r);
+  const j = await r.json();
+  const cand = j.candidates && j.candidates[0];
+  if (!cand) {
+    if (j.promptFeedback && j.promptFeedback.blockReason) throw new AppError("blocked", j.promptFeedback.blockReason);
+    throw new AppError("empty", "No answer");
+  }
+  const text = ((cand.content && cand.content.parts) || []).filter(p => !p.thought).map(p => p.text || "").join("");
+  if (!text.trim()) throw new AppError(cand.finishReason === "SAFETY" ? "blocked" : "empty", cand.finishReason || "No answer");
+  return text;
+}
+function parseJSON(text) {
+  const t = text.trim().replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "");
+  const a = t.indexOf("{"), b = t.lastIndexOf("}");
+  if (a < 0 || b < a) throw new AppError("format", "No JSON");
+  try { return JSON.parse(t.slice(a, b + 1)); }
+  catch (e) { throw new AppError("format", "Bad JSON"); }
+}
+
+/* Runs one AI job with the working screen, retries and model fallback, then saves and opens the recipe. */
+async function runJob({parts, link = false, title = "Reading your recipe", extra = {}, onDone}) {
+  const key = getKey();
+  if (!key) { openSettings(); return; }
+  const banner = $("#banner"); if (banner) banner.remove();
+  show("working", true);
+  $("#w-title").textContent = title;
+  $("#w-msg").textContent = "This can take up to one minute.";
+  $("#w-model").textContent = "";
+  const started = Date.now();
+  const tick = setInterval(() => {
+    const s = Math.round((Date.now() - started) / 1000);
+    $("#w-msg").textContent = s < 20 ? "This can take up to one minute." : s < 45 ? "Writing it in Kinyarwanda. Please wait." : "Almost done. Long recipes take more time.";
+  }, 1000);
+  const controller = new AbortController();
+  state.abort = controller;
+  state.leftWorking = false;
+  let timedOut = false, otherErrors = 0;
+
+  try {
+    const chain = await modelChain(key);
+    let lastErr = null, data = null;
+    outer:
+    for (const model of chain) {
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        if (controller.signal.aborted) throw new AppError("cancel", "");
+        $("#w-model").textContent = "Using " + model + (attempt > 1 ? " (second try)" : "");
+        const timeout = setTimeout(() => { timedOut = true; controller.abort(); }, 150000);
+        try {
+          const text = await callModel(model, key, parts, controller.signal, link);
+          clearTimeout(timeout);
+          data = parseJSON(text);
+          break outer;
+        } catch (e) {
+          clearTimeout(timeout);
+          if (e.name === "AbortError") throw new AppError(timedOut ? "timeout" : "cancel", "");
+          if (e instanceof TypeError) throw new AppError("network", e.message);
+          lastErr = e;
+          if (e.kind === "key" || e.kind === "blocked") throw e;
+          if (e.kind === "model") continue outer;
+          if (e.kind === "busy" && attempt === 1) { await sleep(2500); continue; }
+          if (e.kind === "format" && attempt === 1) continue;
+          if (e.kind === "other" && ++otherErrors >= 2) throw e;
+          continue outer;
+        }
+      }
+    }
+    if (!data) throw lastErr || new AppError("other", "No model worked");
+    if (data.not_a_recipe) throw new AppError(link ? "link" : "notrecipe", data.problems_en || "Not a recipe");
+    const now = Date.now();
+    const recipe = Object.assign({id: "r" + now.toString(36), created: now, updated: now, fav: false, notes: "", data: normalize(data)}, extra);
+    const all = allRecipes();
+    all.unshift(recipe);
+    saveRecipes(all.slice(0, 300));
+    markDirty([recipe.id]);
+    if (onDone) onDone(recipe);
+    history.replaceState({v: "recipe", id: recipe.id}, "");
+    openRecipe(recipe.id, false);
+  } catch (e) {
+    let kind = e.kind;
+    if (link && ["other", "format", "empty", "notrecipe"].includes(kind)) kind = "link";
+    const msg = kind === "cancel" ? null : errorText(kind, e.message);
+    if (state.leftWorking) { if (msg) alertBox(msg); }
+    else { state.pendingError = msg; history.back(); }
+  } finally {
+    clearInterval(tick);
+    state.abort = null;
+  }
+}
+$("#w-cancel").addEventListener("click", () => { if (state.abort) state.abort.abort(); });
+
+function errorText(kind, message) {
+  switch (kind) {
+    case "key": return "The Gemini key does not work. Open Settings and check the key.";
+    case "network": return "No internet. Check Wi-Fi or mobile data, then try again.";
+    case "busy": return "Google is very busy right now. Wait one minute, then try again.";
+    case "timeout": return "It took too long. Try again. If the recipe is long, use fewer photos.";
+    case "blocked": return "Google did not accept this. Try a clearer photo of the recipe only.";
+    case "notrecipe": return "This does not look like a recipe. Take a photo of the recipe page, with good light.";
+    case "link": return "This web page could not be read. Open the page, copy the recipe text, and paste it here instead.";
+    case "format": return "The answer came back broken. Please try again.";
+    default: return "Please try again. (" + (message || "unknown error").slice(0, 120) + ")";
+  }
+}
+
+/* New recipe from photos, text or a web link. */
+$("#make").addEventListener("click", () => {
+  const text = $("#in-text").value.trim();
+  if (!state.images.length && !text) return;
+  const isLink = !state.images.length && /^https?:\/\/\S+$/i.test(text);
+  const parts = [];
+  for (const img of state.images) parts.push({inline_data: {mime_type: "image/jpeg", data: img.b64}});
+  let p = PROMPT;
+  if (isLink) p += "\n\nThe recipe is on this web page: " + text + "\nOpen and read the page. If the page cannot be opened, return the not_a_recipe answer.";
+  else if (text) p += "\n\nRECIPE TEXT:\n" + text;
+  if (state.images.length) p += "\n\nThe recipe is in the " + (state.images.length > 1 ? state.images.length + " attached photos (pages in order)." : "attached photo.");
+  parts.push({text: p});
+  runJob({
+    parts, link: isLink,
+    title: isLink ? "Reading the web page" : "Reading your recipe",
+    extra: isLink ? {source: text} : {},
+    onDone: () => { state.images = []; $("#in-text").value = ""; $("#paste-box").open = false; }
+  });
+});
+
+/* Clean the model's answer (or an imported file) so the page never breaks. */
+function normalize(d) {
+  d = d && typeof d === "object" ? d : {};
+  const str = v => typeof v === "string" ? v.trim() : (v == null || typeof v === "object" ? "" : String(v));
+  const num = v => {
+    if (typeof v === "number" && isFinite(v)) return v;
+    if (typeof v === "string" && v.trim() && isFinite(+v)) return +v;
+    return null;
+  };
+  const arr = v => Array.isArray(v) ? v : [];
+  const servings = num(d.servings);
+  const oven = d.oven && num(d.oven.celsius) != null ? {
+    celsius: num(d.oven.celsius), fan: !!d.oven.fan, note_en: str(d.oven.note_en), note_rw: str(d.oven.note_rw)
+  } : null;
+  const labels = {};
+  if (d.labels_rw && typeof d.labels_rw === "object") for (const [k, v] of Object.entries(d.labels_rw)) if (typeof v === "string") labels[k] = v.trim();
+  return {
+    title_original: str(d.title_original),
+    title_en: str(d.title_en) || str(d.title_original) || "Recipe",
+    title_rw: str(d.title_rw),
+    source_language: str(d.source_language),
+    intro_en: str(d.intro_en), intro_rw: str(d.intro_rw),
+    servings: servings && servings > 0 ? servings : 4,
+    servings_guessed: !servings || !!d.servings_guessed,
+    prep_minutes: num(d.prep_minutes), cook_minutes: num(d.cook_minutes),
+    oven,
+    ingredients: arr(d.ingredients).map(i => {
+      i = i && typeof i === "object" ? i : {};
+      return {
+        group_en: str(i.group_en), group_rw: str(i.group_rw),
+        name_en: str(i.name_en), name_rw: str(i.name_rw), original: str(i.original),
+        grams: num(i.grams), ml: num(i.ml), count: num(i.count),
+        help_en: str(i.help_en), help_rw: str(i.help_rw),
+        swap_en: str(i.swap_en), swap_rw: str(i.swap_rw),
+        shop_en: str(i.shop_en).toLowerCase(), shop_rw: str(i.shop_rw),
+        aisle: AISLES.includes(str(i.aisle)) ? str(i.aisle) : "",
+        pantry: i.pantry === true ? true : i.pantry === false ? false : null
+      };
+    }).filter(i => i.name_en || i.name_rw || i.original),
+    steps: arr(d.steps).map(s => ({en: str(s && s.en), rw: str(s && s.rw), minutes: num(s && s.minutes)})).filter(s => s.en || s.rw),
+    tips: arr(d.tips).map(t => ({en: str(t && t.en), rw: str(t && t.rw)})).filter(t => t.en || t.rw),
+    youtube: arr(d.youtube).map(y => ({query: str(y && y.query).slice(0, 120), about_en: str(y && y.about_en), about_rw: str(y && y.about_rw)})).filter(y => y.query).slice(0, 5),
+    problems_en: str(d.problems_en), problems_rw: str(d.problems_rw),
+    change_en: str(d.change_en), change_rw: str(d.change_rw),
+    labels_rw: labels
+  };
+}
+
+/* ===========================================================
+   RECIPE VIEW
+   =========================================================== */
+const EN_LABELS = {
+  ingredients: "Ingredients", steps: "Steps", tips: "Tips", videos: "Videos for ideas",
+  people: "People", prep: "Prepare", cook: "Cook", oven: "Oven",
+  recipe_said: "Recipe said", local_swap: "In Rwanda", check_this: "Please check",
+  shopping: "Shopping list", check_home: "Check at home first",
+  aisle_veg: "Vegetables and fruit", aisle_meat: "Meat and fish", aisle_dairy: "Milk, cheese and eggs",
+  aisle_dry: "Flour, rice, oil and sauces", aisle_bread: "Bread", aisle_spice: "Salt and spices",
+  aisle_drink: "Drinks", aisle_other: "Other things"
+};
+function label(k) {
+  const rw = state.labels && state.labels[k];
+  const en = EN_LABELS[k];
+  if (state.lang === "en" || !rw) return en;
+  if (state.lang === "rw") return rw;
+  return rw + " / " + en;
+}
+/* Text in the chosen language. "Both" shows Kinyarwanda first, English under it. */
+function bi(en, rw, tag = "span", cls) {
+  en = en || ""; rw = rw || "";
+  if (state.lang === "en" || !rw) return h(tag, {class: cls, lang: "en"}, en || rw);
+  if (state.lang === "rw" || !en) return h(tag, {class: cls, lang: "rw"}, rw);
+  return h(tag, {class: cls}, h("span", {lang: "rw"}, rw), h("span", {class: "en2", lang: "en"}, en));
+}
+
+function roundAmount(v) {
+  if (v < 10) return Math.round(v * 2) / 2;
+  if (v < 250) return Math.round(v);
+  if (v < 1000) return Math.round(v / 5) * 5;
+  return Math.round(v / 10) * 10;
+}
+function fmtCount(c) {
+  const q = c < 1 ? Math.round(c * 4) / 4 : Math.round(c * 2) / 2;
+  if (q === 0) return "¼";
+  const whole = Math.floor(q), frac = q - whole;
+  const f = frac === 0.25 ? "¼" : frac === 0.5 ? "½" : frac === 0.75 ? "¾" : "";
+  return (whole ? String(whole) : "") + f;
+}
+function factor() {
+  const d = state.current.data;
+  return (state.servings || d.servings) / d.servings;
+}
+
+function openRecipe(id, push = true) {
+  const r = findRecipe(id);
+  if (!r) { toast("This recipe is not saved any more."); return; }
+  state.current = r;
+  state.servings = defaultPeople(r.data);
+  state.checks = {};
+  show("recipe", push, {id});
+  renderRecipe();
+}
+
+function renderRecipe() {
+  const r = state.current; if (!r) return;
+  const d = r.data;
+  state.labels = d.labels_rw || {};
+  const f = factor();
+  markLang();
+  const root = $("#recipe");
+  root.textContent = "";
+
+  // Title
+  root.append(h("div", {class: "r-head"},
+    bi(d.title_en, d.title_rw, "h2"),
+    d.title_original && d.title_original !== d.title_en ? h("p", {class: "orig"}, d.title_original) : null,
+    (d.intro_en || d.intro_rw) ? bi(d.intro_en, d.intro_rw, "p", "intro") : null,
+    (d.change_en || d.change_rw) ? h("div", {class: "changed"}, bi(d.change_en, d.change_rw, "div")) : null
+  ));
+
+  // Facts: people, time, oven
+  const facts = h("div", {class: "facts"});
+  facts.append(h("div", {class: "stepper"},
+    h("div", {class: "k", text: label("people")}),
+    h("button", {type: "button", "aria-label": "Fewer people", onclick: () => setServings(-1)}, "−"),
+    h("output", {"aria-live": "polite"}, String(state.servings)),
+    h("button", {type: "button", "aria-label": "More people", onclick: () => setServings(1)}, "+")
+  ));
+  if (d.prep_minutes) facts.append(fact(label("prep"), d.prep_minutes + " min"));
+  if (d.cook_minutes) facts.append(fact(label("cook"), d.cook_minutes + " min"));
+  if (d.oven) facts.append(fact(label("oven") + (d.oven.fan ? " (fan)" : ""), Math.round(d.oven.celsius) + " °C"));
+  root.append(facts);
+  if (f !== 1) {
+    root.append(h("p", {class: "scaled"}, "Amounts are for " + state.servings + " people. The recipe was for " + d.servings + ". ",
+      h("button", {type: "button", class: "btn small quiet", onclick: () => { state.servings = d.servings; renderRecipe(); }}, "Show for " + d.servings)));
+  } else if (d.servings_guessed) {
+    root.append(h("p", {class: "scaled", style: "color:var(--muted)"}, "The recipe does not say how many people. " + d.servings + " is a guess."));
+  }
+  if (d.oven && (d.oven.note_en || d.oven.note_rw)) root.append(bi(d.oven.note_en, d.oven.note_rw, "p", "small-print"));
+
+  if (d.problems_en || d.problems_rw) {
+    root.append(h("div", {class: "notice"}, h("p", null, h("strong", {text: label("check_this") + ":"})), bi(d.problems_en, d.problems_rw, "p")));
+  }
+
+  // Ingredients
+  const ing = h("div", {class: "sec"}, h("div", {class: "sec-head"}, h("h3", {text: label("ingredients")}),
+    listenButton("ing", () => speechIngredients(d, f), "Listen")));
+  let lastGroup = null;
+  d.ingredients.forEach((i, n) => {
+    const g = (state.lang === "en" ? i.group_en : (i.group_rw || i.group_en)) || "";
+    if (g && g !== lastGroup) ing.append(bi(i.group_en, i.group_rw, "div", "group"));
+    lastGroup = g;
+    ing.append(ingredientRow(i, n, f));
+  });
+  root.append(ing);
+
+  // Steps
+  if (d.steps.length) {
+    const ol = h("ol", {class: "steps"});
+    d.steps.forEach((s, n) => {
+      const done = !!state.checks["s" + n];
+      ol.append(h("li", {class: done ? "done" : null},
+        h("button", {type: "button", class: "num", "aria-pressed": String(done), "aria-label": "Step " + (n + 1) + (done ? ", done" : ", tap when done"), onclick: () => { state.checks["s" + n] = !done; renderRecipe(); }}, done ? "✓" : String(n + 1)),
+        h("div", {class: "txt"},
+          bi(s.en, s.rw, "div"),
+          h("div", {class: "step-btns"},
+            listenButton("s" + n, () => speechStep(s, n), "Listen"),
+            s.minutes ? h("button", {type: "button", class: "btn small quiet", onclick: () => startTimer(n + 1, s.minutes)}, clockIcon(), "Timer " + s.minutes + " min") : null))));
+    });
+    root.append(h("div", {class: "sec"}, h("h3", {text: label("steps")}), ol));
+  }
+
+  // Tips
+  if (d.tips.length) {
+    root.append(h("div", {class: "sec"}, h("h3", {text: label("tips")}),
+      h("ul", {class: "tips"}, d.tips.map(t => bi(t.en, t.rw, "li")))));
+  }
+
+  // YouTube
+  const yt = d.youtube.length ? d.youtube : [{query: (d.title_en || d.title_original) + " recipe", about_en: "", about_rw: ""}];
+  root.append(h("div", {class: "sec"}, h("h3", {text: label("videos")}),
+    h("div", {class: "videos"}, yt.map(y => h("a", {
+        class: "video", target: "_blank", rel: "noopener",
+        href: "https://www.youtube.com/results?search_query=" + encodeURIComponent(y.query)
+      }, ytIcon(), h("div", null, h("div", {class: "q", text: y.query}), (y.about_en || y.about_rw) ? bi(y.about_en, y.about_rw, "div", "a") : null)))),
+    h("p", {class: "small-print"}, "These open a YouTube search. Pick a video you like.")));
+
+  // Notes
+  const notes = h("textarea", {id: "notes", placeholder: "For example: the children liked it. Use less salt next time.", style: "min-height:100px"});
+  notes.value = r.notes || "";
+  let nt;
+  notes.addEventListener("input", () => {
+    clearTimeout(nt);
+    nt = setTimeout(() => { r.notes = notes.value; updateRecipe(r.id, {notes: notes.value}); }, 400);
+  });
+  root.append(h("div", {class: "sec"}, h("h3", {text: "My notes"}), notes));
+
+  // Ask for a change (AI makes a changed copy)
+  const req = h("textarea", {placeholder: "What should change? For example: no pork, or less sugar."});
+  const chips = h("div", {class: "chips"}, [
+    "Use food from Kigali markets", "Less sugar", "Make it vegetarian", "Not spicy, for children", "No oven, only the stove"
+  ].map(t => h("button", {type: "button", class: "chip", onclick: () => { req.value = t; req.focus(); }}, t)));
+  root.append(h("details", {class: "change"},
+    h("summary", null, "Ask for a change"),
+    h("p", {class: "small-print", style: "margin:4px 0 0"}, "The app makes a new copy. This recipe stays as it is."),
+    chips, req,
+    h("button", {type: "button", class: "btn primary", onclick: () => askChange(r, req.value)}, "Make a changed copy")));
+
+  // Actions
+  const delBtn = h("button", {type: "button", class: "btn small danger"}, "Delete recipe");
+  twoTap(delBtn, "Delete recipe", "Tap again to delete", () => {
+    deleteRecipes([r.id]);
+    state.current = null;
+    toast("Recipe deleted.");
+    history.back();
+  });
+  root.append(h("div", {class: "actions"},
+    h("button", {type: "button", class: "btn small", "aria-pressed": String(!!r.fav), onclick: () => {
+      r.fav = !r.fav; updateRecipe(r.id, {fav: r.fav}); renderRecipe(); toast(r.fav ? "Added to favourites." : "Removed from favourites.");
+    }}, r.fav ? "★ Favourite" : "☆ Add to favourites"),
+    h("button", {type: "button", class: "btn small", onclick: shareRecipe}, "Share as text"),
+    h("button", {type: "button", class: "btn small", onclick: () => exportRecipes([r], fileName(d.title_en))}, "Send to another phone"),
+    h("button", {type: "button", class: "btn small", id: "wake-btn", "aria-pressed": String(wakeOn()), onclick: toggleWake}, wakeOn() ? "Screen stays on ✓" : "Keep screen on"),
+    delBtn
+  ));
+  root.append(h("p", {class: "made"}, "Made " + fmtDate(r.created) + (d.source_language ? " from a " + d.source_language + " recipe" : "") + ". " +
+    (r.source ? "Web page: " + r.source + ". " : "") +
+    "Machine translation can make mistakes. If something looks wrong, check the English."));
+}
+
+function fact(k, v) { return h("div", {class: "fact"}, h("div", {class: "k", text: k}), h("div", {class: "v", text: v})); }
+
+function ingredientRow(i, n, f) {
+  let main = "", sub = "";
+  if (i.count != null) {
+    main = fmtCount(i.count * f);
+    if (i.grams != null) sub = "≈ " + fmtNum(roundAmount(i.grams * f)) + " g";
+  } else if (i.grams != null) {
+    main = fmtNum(roundAmount(i.grams * f)) + " g";
+    if (i.ml != null) sub = fmtNum(roundAmount(i.ml * f)) + " ml";
+  } else if (i.ml != null) {
+    main = fmtNum(roundAmount(i.ml * f)) + " ml";
+  } else {
+    main = "–";
+  }
+  const id = "ing" + n;
+  const cb = h("input", {type: "checkbox", id, onchange: e => { state.checks["i" + n] = e.target.checked; }});
+  cb.checked = !!state.checks["i" + n];
+  const more = h("div", {class: "more"});
+  if (i.help_en || i.help_rw) more.append(bi(i.help_en, i.help_rw, "p"));
+  if (i.swap_en || i.swap_rw) more.append(h("p", {class: "swap"}, h("b", {text: label("local_swap") + ": "}), bi(i.swap_en, i.swap_rw)));
+  if (i.original) more.append(h("p", null, label("recipe_said") + ": ", h("span", {text: "“" + i.original + "”"})));
+  return h("label", {class: "ing", for: id},
+    cb,
+    h("span", {class: "amt"}, main, sub ? h("small", {text: sub}) : null),
+    bi(i.name_en, i.name_rw, "span", "name"),
+    more.childNodes.length ? more : null);
+}
+function setServings(step) {
+  state.servings = Math.max(1, Math.min(60, (state.servings || state.current.data.servings) + step));
+  renderRecipe();
+}
+
+/* Ask Gemini for a changed copy of this recipe. */
+function askChange(r, request) {
+  request = (request || "").trim();
+  if (!request) { toast("Write what should change first."); return; }
+  const current = JSON.stringify(r.data);
+  const p = PROMPT + `
+
+CHANGE REQUEST
+Below is a recipe this app made before, as JSON. Change it as asked: "${request.replace(/"/g, "'").slice(0, 500)}".
+Return the WHOLE recipe again as one JSON object in exactly the same shape, following all the rules above. Change only what the request needs and keep everything else the same. Update the titles if the dish changes. Put one short sentence about what you changed in change_en and change_rw.
+If the request is not about this recipe or about cooking, return the recipe unchanged and explain why in change_en and change_rw.
+
+RECIPE JSON:
+` + current;
+  runJob({parts: [{text: p}], title: "Changing the recipe", extra: {parent: r.id}});
+}
+
+/* Share as plain text (WhatsApp, SMS, notes). */
+function shareText(title, text) {
+  if (navigator.share) {
+    navigator.share({title, text}).catch(() => {});
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => toast("Copied. Paste it in WhatsApp."), () => toast("Could not copy."));
+  } else {
+    toast("Sharing does not work on this phone.");
+  }
+}
+function shareRecipe() {
+  const d = state.current.data, f = factor();
+  const rw = state.lang !== "en";
+  const pick = (en, r) => (rw && r) ? r : en;
+  const lines = [pick(d.title_en, d.title_rw), ""];
+  lines.push(label("people") + ": " + state.servings, "");
+  lines.push(label("ingredients") + ":");
+  for (const i of d.ingredients) {
+    let amt = "";
+    if (i.count != null) amt = fmtCount(i.count * f);
+    else if (i.grams != null) amt = fmtNum(roundAmount(i.grams * f)) + " g";
+    else if (i.ml != null) amt = fmtNum(roundAmount(i.ml * f)) + " ml";
+    lines.push("- " + (amt ? amt + " " : "") + pick(i.name_en, i.name_rw));
+  }
+  lines.push("", label("steps") + ":");
+  d.steps.forEach((s, n) => lines.push((n + 1) + ". " + pick(s.en, s.rw)));
+  if (d.oven) lines.push("", label("oven") + ": " + Math.round(d.oven.celsius) + " °C" + (d.oven.fan ? " (fan)" : ""));
+  shareText(pick(d.title_en, d.title_rw), lines.join("\n"));
+}
+
+/* Keep screen on while cooking. */
+const wakeOn = () => !!(state.wake || state.vid);
+
+/* Method 2 (works when the normal method is blocked, for example on a file opened from WhatsApp):
+   play a tiny invisible video. Phones do not switch the screen off while a video plays. */
+async function startVideoWake() {
+  try {
+    const c = document.createElement("canvas");
+    c.width = c.height = 16;
+    if (!c.captureStream) return false;
+    const ctx = c.getContext("2d");
+    let on = false;
+    const paint = () => { on = !on; ctx.fillStyle = on ? "#010101" : "#000"; ctx.fillRect(0, 0, 16, 16); };
+    paint();
+    const v = document.createElement("video");
+    v.muted = true; v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("aria-hidden", "true");
+    v.style.cssText = "position:fixed;right:0;bottom:0;width:4px;height:4px;opacity:.02;pointer-events:none;z-index:-1";
+    v.srcObject = c.captureStream(5);
+    document.body.append(v);
+    await v.play();
+    state.vid = {v, timer: setInterval(paint, 1000)};
+    return true;
+  } catch (e) { return false; }
+}
+async function startWake() {
+  if (navigator.wakeLock) {
+    try {
+      const w = await navigator.wakeLock.request("screen");
+      state.wake = w;
+      w.addEventListener("release", () => {
+        if (state.wake === w) state.wake = null;
+        const b = $("#wake-btn");
+        if (b && !wakeOn()) { b.textContent = "Keep screen on"; b.setAttribute("aria-pressed", "false"); }
+      });
+      return true;
+    } catch (e) { /* blocked: try method 2 */ }
+  }
+  return startVideoWake();
+}
+async function toggleWake() {
+  if (wakeOn()) { releaseWake(); renderRecipe(); toast("The screen can switch off again."); return; }
+  state.wantWake = true;
+  if (await startWake()) toast("The screen will stay on while you cook.");
+  else {
+    state.wantWake = false;
+    toast("This phone blocks it. In the phone Settings, set Screen timeout to 10 minutes.", 7000);
+  }
+  renderRecipe();
+}
+function releaseWake() {
+  state.wantWake = false;
+  if (state.wake) { state.wake.release().catch(() => {}); state.wake = null; }
+  if (state.vid) { clearInterval(state.vid.timer); try { state.vid.v.pause(); } catch (e) {} state.vid.v.remove(); state.vid = null; }
+}
+document.addEventListener("visibilitychange", async () => {
+  if (document.visibilityState !== "visible" || !state.wantWake || $("#v-recipe").hidden) return;
+  if (state.vid) { try { await state.vid.v.play(); } catch (e) {} }
+  else if (!state.wake) await startWake();
+});
+
+/* ===========================================================
+   SHOPPING LIST
+   =========================================================== */
+const WATER = /^(cold |hot |warm |boiling |lukewarm |tap |ice[- ]?cold )?water$|^ice( cubes?)?$/i;
+const GUESS = [
+  ["spice", /\b(salt|black pepper|white pepper|ground pepper|peppercorn|cumin|paprika|cinnamon|cardamom|curry|turmeric|nutmeg|oregano|thyme|bay lea|vanilla|stock cube|bouillon|chili powder|chilli powder|spice|dried herb|clove)\b/],
+  ["meat", /\b(beef|pork|chicken|lamb|goat|mince|minced|fish|salmon|tilapia|tuna|bacon|sausage|ham|meat|shrimp|prawn|turkey)\b/],
+  ["dairy", /\b(milk|cream|butter|cheese|yogh?urt|egg|crème|creme|quark|kvarg|ikivuguto|filmjölk|buttermilk)\b/],
+  ["bread", /\b(bread|bun|roll|tortilla|pita|baguette)\b/],
+  ["drink", /\b(wine|juice|beer|soda)\b/],
+  ["dry", /\b(flour|sugar|rice|pasta|spaghetti|noodle|oat|breadcrumb|baking|yeast|lentil|dry beans|oil|vinegar|soy|sauce|ketchup|mustard|jam|honey|paste|tin|can|cocoa|chocolate|nut|starch|stock)\b/],
+  ["veg", /\b(onion|garlic|tomato|carrot|potato|pepper|lettuce|cabbage|spinach|lemon|lime|apple|banana|avocado|parsley|dill|coriander|cilantro|basil|mint|ginger|leek|celery|cucumber|mushroom|bean|pea|fruit|berr|herb|chili|chilli|squash|pumpkin|aubergine|eggplant|courgette|zucchini|mango|pineapple|orange|scallion|spring onion)\b/]
+];
+const PANTRY_GUESS = /^(salt|black pepper|pepper|cooking oil|oil|vegetable oil|sugar|white sugar|water)$/;
+function simplifyName(n) {
+  let s = (n || "").toLowerCase().replace(/\(.*?\)/g, "").replace(/[^a-zà-öø-ÿ' -]/g, " ")
+    .replace(/\b(fresh|chopped|finely|grated|sliced|diced|crushed|large|small|medium|ripe|peeled|of|a|some)\b/g, " ")
+    .replace(/\s+/g, " ").trim();
+  if (/ies$/.test(s)) s = s.replace(/ies$/, "y");
+  else if (/oes$/.test(s)) s = s.replace(/oes$/, "o");
+  else if (/[^s]s$/.test(s) && s.length > 3) s = s.slice(0, -1);
+  return s;
+}
+function guessAisle(name) {
+  for (const [a, re] of GUESS) if (re.test(name)) return a;
+  return "other";
+}
+
+/* Build (or rebuild) the list from the ticked recipes. Ticks, prices and extra items are kept. */
+function buildShopping() {
+  const recipes = allRecipes();
+  const sel = store.get(K.sel, {});
+  const old = store.get(K.shop, null);
+  const oldByKey = new Map((old ? old.items : []).map(i => [i.key, i]));
+  const map = new Map();
+  const used = [];
+  const labels = {};
+  for (const r of recipes) {
+    if (sel[r.id] == null) continue;
+    const d = r.data, people = sel[r.id], f = people / d.servings;
+    used.push({id: r.id, en: d.title_en, rw: d.title_rw, people});
+    for (const [k, v] of Object.entries(d.labels_rw || {})) if (v && !labels[k]) labels[k] = v;
+    for (const i of d.ingredients) {
+      const nameEn = i.shop_en || simplifyName(i.name_en) || simplifyName(i.name_rw);
+      if (!nameEn || WATER.test(nameEn) || WATER.test(simplifyName(i.name_en))) continue;
+      const key = nameEn;
+      let it = map.get(key);
+      if (!it) {
+        it = {key, en: i.shop_en || i.name_en || nameEn, rw: i.shop_rw || i.name_rw,
+          aisle: i.aisle || guessAisle(key),
+          pantry: i.pantry != null ? i.pantry : PANTRY_GUESS.test(key),
+          g: 0, gAll: true, ml: 0, mlAll: true, n: 0, nAll: true, from: [], got: false, price: null};
+        map.set(key, it);
+      }
+      if (i.grams != null) it.g += i.grams * f; else it.gAll = false;
+      if (i.ml != null) it.ml += i.ml * f; else it.mlAll = false;
+      if (i.count != null) it.n += i.count * f; else it.nAll = false;
+      if (!it.from.some(x => x.en === d.title_en)) it.from.push({en: d.title_en, rw: d.title_rw});
+    }
+  }
+  for (const it of map.values()) {
+    const o = oldByKey.get(it.key);
+    if (o) { it.got = !!o.got; it.price = o.price; }
+  }
+  const list = {
+    created: old ? old.created : Date.now(),
+    updated: Date.now(),
+    recipes: used,
+    items: [...map.values()],
+    extras: old ? old.extras : [],
+    labels
+  };
+  setShop(list);
+  return list;
+}
+function fmtWeight(g) { return g >= 1000 ? String(Math.round(g / 100) / 10) + " kg" : fmtNum(roundAmount(g)) + " g"; }
+function fmtVolume(ml) { return ml >= 1000 ? String(Math.round(ml / 100) / 10) + " l" : fmtNum(roundAmount(ml)) + " ml"; }
+function shopAmount(it) {
+  if (it.nAll && it.n > 0) return {main: String(Math.ceil(it.n - 1e-9)), sub: it.gAll && it.g > 0 ? "≈ " + fmtWeight(it.g) : ""};
+  if (it.mlAll && it.ml > 0) return {main: fmtVolume(it.ml), sub: ""};
+  if (it.g > 0) return {main: fmtWeight(it.g), sub: it.gAll ? "" : "+ a little"};
+  if (it.ml > 0) return {main: fmtVolume(it.ml), sub: it.mlAll ? "" : "+ a little"};
+  return {main: "–", sub: ""};
+}
+function saveShop(list) { list.updated = Date.now(); setShop(list); }
+/* Every change to the list (or deleting it) gets a time stamp, so two phones can agree on the newest list. */
+function setShop(list) {
+  if (list) store.set(K.shop, list); else store.del(K.shop);
+  store.set(K.shopStamp, Date.now());
+  store.set(K.shopDirty, true);
+  scheduleSync();
+}
+function queuePurchase(list, it, isExtra) {
+  if (!syncOn()) return;
+  const pq = store.get(K.pq, {});
+  const key = list.created + "|" + (isExtra ? it.id : it.key);
+  const a = isExtra ? {main: "", sub: ""} : shopAmount(it);
+  pq[key] = {key, date: new Date().toISOString(), price: it.price || null,
+    en: isExtra ? it.text : it.en, rw: isExtra ? "" : (it.rw || ""),
+    amount: a.main === "–" ? "" : (a.main + (a.sub ? " (" + a.sub + ")" : "")),
+    for: isExtra ? "" : it.from.map(x => x.en).join(", ")};
+  store.set(K.pq, pq);
+}
+
+function openShop(push = true) {
+  if (!store.get(K.shop, null)) { toast("There is no shopping list yet."); return; }
+  show("shop", push);
+  renderShop();
+}
+function renderShop() {
+  const list = store.get(K.shop, null);
+  if (!list) { history.back(); return; }
+  state.labels = list.labels || {};
+  markLang();
+  const prices = store.get(K.prices, {});
+  const root = $("#shop");
+  root.textContent = "";
+  const all = list.items.length + list.extras.length;
+  const got = list.items.filter(i => i.got).length + list.extras.filter(i => i.got).length;
+
+  root.append(h("div", {class: "sh-head"},
+    h("h2", {text: label("shopping")}),
+    list.recipes.length ? h("p", null, "For: " + list.recipes.map(r => ((state.lang === "en" ? r.en : (r.rw || r.en)) + " (" + r.people + " people)")).join(", ")) : null,
+    h("p", {id: "sh-progress-t"}, got + " of " + all + " bought"),
+    h("div", {class: "progress", "aria-hidden": "true"}, h("span", {id: "sh-progress", style: "width:" + (all ? Math.round(got / all * 100) : 0) + "%"}))
+  ));
+
+  const refreshTotals = () => {
+    const L = store.get(K.shop, null); if (!L) return;
+    const a = L.items.length + L.extras.length;
+    const g = L.items.filter(i => i.got).length + L.extras.filter(i => i.got).length;
+    $("#sh-progress-t").textContent = g + " of " + a + " bought";
+    $("#sh-progress").style.width = (a ? Math.round(g / a * 100) : 0) + "%";
+    const sum = [...L.items, ...L.extras].reduce((s, i) => s + (i.price || 0), 0);
+    $("#sh-total").textContent = fmtRwf(sum);
+  };
+
+  const itemRow = (it, kind) => {
+    const isExtra = kind === "extra";
+    const row = h("div", {class: "si" + (it.got ? " got" : "")});
+    const cb = h("input", {type: "checkbox", "aria-label": "Bought"});
+    cb.checked = !!it.got;
+    cb.addEventListener("change", () => {
+      const L = store.get(K.shop, null);
+      const t = (isExtra ? L.extras.find(x => x.id === it.id) : L.items.find(x => x.key === it.key));
+      if (t) { t.got = cb.checked; saveShop(L); }
+      row.classList.toggle("got", cb.checked);
+      priceRow.hidden = !cb.checked && !pin.value;   // ask for the price once it is bought
+      refreshTotals();
+    });
+    let amt;
+    if (isExtra) amt = h("span", {class: "amt"}, "");
+    else { const a = shopAmount(it); amt = h("span", {class: "amt"}, a.main, a.sub ? h("small", {text: a.sub}) : null); }
+    const name = isExtra ? h("span", {class: "name", text: it.text}) : bi(it.en, it.rw, "span", "name");
+    const del = isExtra ? h("button", {type: "button", class: "del", "aria-label": "Remove " + it.text, onclick: () => {
+      const L = store.get(K.shop, null); L.extras = L.extras.filter(x => x.id !== it.id); saveShop(L); renderShop();
+    }}, "×") : null;
+    const main = h("label", {class: "si-main"}, cb, amt, name, del,
+      (!isExtra && it.from.length) ? h("span", {class: "from"}, "For: " + it.from.map(x => state.lang === "en" ? x.en : (x.rw || x.en)).join(", ")) : null);
+    // Price paid
+    const last = !isExtra && prices[it.key];
+    const pin = h("input", {type: "text", inputmode: "numeric", pattern: "[0-9]*", "aria-label": "Price paid in RWF", placeholder: last ? "last " + fmtNum(last.price) : ""});
+    if (it.price != null) pin.value = fmtNum(it.price);
+    pin.addEventListener("change", () => {
+      const v = parseInt(pin.value.replace(/[^0-9]/g, ""), 10);
+      const price = isFinite(v) && v > 0 ? v : null;
+      pin.value = price ? fmtNum(price) : "";
+      const L = store.get(K.shop, null);
+      const t = (isExtra ? L.extras.find(x => x.id === it.id) : L.items.find(x => x.key === it.key));
+      if (t) { t.price = price; saveShop(L); queuePurchase(L, t, isExtra); }
+      if (price && !isExtra) { const P = store.get(K.prices, {}); P[it.key] = {price, at: Date.now()}; store.set(K.prices, P); }
+      refreshTotals();
+    });
+    const priceRow = h("div", {class: "price"}, "Paid", pin, "RWF");
+    priceRow.hidden = !it.got && it.price == null;
+    row.append(main, priceRow);
+    return row;
+  };
+
+  // Sections by market area; pantry basics last
+  const normal = list.items.filter(i => !i.pantry);
+  const pantry = list.items.filter(i => i.pantry);
+  for (const a of AISLES) {
+    const items = normal.filter(i => (AISLES.includes(i.aisle) ? i.aisle : "other") === a).sort((x, y) => x.en.localeCompare(y.en));
+    if (!items.length) continue;
+    root.append(h("div", {class: "sec"}, h("h3", {text: label("aisle_" + a)}), items.map(i => itemRow(i, "item"))));
+  }
+  if (pantry.length) {
+    root.append(h("div", {class: "sec"}, h("h3", {text: label("check_home")}),
+      h("p", {class: "small-print", style: "margin:0"}, "Most kitchens have these. Buy only if they are finished."),
+      pantry.sort((x, y) => x.en.localeCompare(y.en)).map(i => itemRow(i, "item"))));
+  }
+
+  // Extra items
+  const addIn = h("input", {type: "text", placeholder: "Add something else", "aria-label": "Add something else", maxlength: "80"});
+  const add = () => {
+    const t = addIn.value.trim(); if (!t) return;
+    const L = store.get(K.shop, null);
+    L.extras.push({id: "x" + Date.now().toString(36), text: t, got: false, price: null});
+    saveShop(L); renderShop();
+    setTimeout(() => { const i = document.querySelector("#shop .addrow input"); if (i) i.focus(); }, 0);
+  };
+  addIn.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); add(); } });
+  root.append(h("div", {class: "sec"}, h("h3", {text: "Other things to buy"}),
+    list.extras.map(x => itemRow(x, "extra")),
+    h("div", {class: "addrow"}, addIn, h("button", {type: "button", class: "btn small", onclick: add}, "Add"))));
+
+  const sum = [...list.items, ...list.extras].reduce((s, i) => s + (i.price || 0), 0);
+  root.append(h("div", {class: "total"}, h("span", null, "Paid in total"), h("b", {id: "sh-total"}, fmtRwf(sum))));
+
+  const newBtn = h("button", {type: "button", class: "btn small danger"}, "Start a new list");
+  twoTap(newBtn, "Start a new list", "Tap again: delete this list", () => {
+    setShop(null); store.set(K.sel, {});
+    toast("The list is deleted.");
+    history.back();
+  });
+  root.append(h("div", {class: "actions"},
+    h("button", {type: "button", class: "btn small", onclick: shareShop}, "Share list"),
+    newBtn));
+  root.append(h("p", {class: "made"}, "Tip: to add or remove a recipe, go back, change the ticks, and press “Update shopping list”. Ticks and prices stay."));
+}
+
+function shareShop() {
+  const L = store.get(K.shop, null); if (!L) return;
+  const rw = state.lang !== "en";
+  const pick = (en, r) => (rw && r) ? r : en;
+  const lines = [label("shopping"), ""];
+  if (L.recipes.length) lines.push("For: " + L.recipes.map(r => pick(r.en, r.rw) + " (" + r.people + ")").join(", "), "");
+  const line = (it, text) => (it.got ? "✓ " : "☐ ") + text + (it.price ? " – " + fmtRwf(it.price) : "");
+  const groups = [...AISLES.map(a => [label("aisle_" + a), L.items.filter(i => !i.pantry && (AISLES.includes(i.aisle) ? i.aisle : "other") === a)]),
+                  [label("check_home"), L.items.filter(i => i.pantry)]];
+  for (const [title, items] of groups) {
+    if (!items.length) continue;
+    lines.push(title + ":");
+    for (const it of items) {
+      const a = shopAmount(it);
+      lines.push(line(it, (a.main !== "–" ? a.main + " " : "") + pick(it.en, it.rw) + (a.sub ? " (" + a.sub + ")" : "")));
+    }
+    lines.push("");
+  }
+  if (L.extras.length) { lines.push("Other:"); for (const x of L.extras) lines.push(line(x, x.text)); lines.push(""); }
+  const sum = [...L.items, ...L.extras].reduce((s, i) => s + (i.price || 0), 0);
+  if (sum) lines.push("Paid in total: " + fmtRwf(sum));
+  shareText(label("shopping"), lines.join("\n").trim());
+}
+
+/* ===========================================================
+   SEND / BACK UP RECIPES
+   =========================================================== */
+function fileName(title) {
+  const t = (title || "recipes").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "recipes";
+  return "igikoni-" + t + ".json";
+}
+async function exportRecipes(list, name) {
+  if (!list.length) { toast("There are no recipes to send."); return; }
+  const payload = {app: "igikoni", version: 1, exported: new Date().toISOString(),
+    recipes: list.map(r => ({id: r.id, created: r.created, fav: !!r.fav, notes: r.notes || "", source: r.source || "", data: r.data}))};
+  const text = JSON.stringify(payload);
+  try {
+    const file = new File([text], name, {type: "application/json"});
+    if (navigator.canShare && navigator.canShare({files: [file]})) {
+      await navigator.share({files: [file], title: "Igikoni recipes"});
+      return;
+    }
+  } catch (e) {
+    if (e && e.name === "AbortError") return;
+  }
+  const url = URL.createObjectURL(new Blob([text], {type: "application/json"}));
+  const a = h("a", {href: url, download: name});
+  document.body.append(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 3000);
+  toast("Saved to Downloads.");
+}
+async function importRecipes(file) {
+  const st = $("#s-import-status");
+  st.className = ""; st.textContent = "";
+  if (!file) return;
+  if (file.size > 8 * 1024 * 1024) { st.className = "bad"; st.textContent = "This file is too big."; return; }
+  try {
+    const j = JSON.parse(await file.text());
+    if (!j || j.app !== "igikoni" || !Array.isArray(j.recipes)) throw new Error("not igikoni");
+    const list = allRecipes();
+    const have = new Set(list.map(r => r.id));
+    let added = 0, skipped = 0;
+    const addedIds = [];
+    for (const r of j.recipes) {
+      if (!r || typeof r !== "object" || !r.data) continue;
+      const id = typeof r.id === "string" && /^[a-z0-9]{2,40}$/i.test(r.id) ? r.id : "r" + Date.now().toString(36) + added;
+      if (have.has(id)) { skipped++; continue; }
+      list.push({id, created: typeof r.created === "number" ? r.created : Date.now(), updated: Date.now(), fav: !!r.fav,
+        notes: typeof r.notes === "string" ? r.notes.slice(0, 5000) : "",
+        source: typeof r.source === "string" && /^https?:\/\//.test(r.source) ? r.source.slice(0, 500) : "",
+        data: normalize(r.data)});
+      have.add(id); added++; addedIds.push(id);
+    }
+    list.sort((a, b) => b.created - a.created);
+    saveRecipes(list);
+    markDirty(addedIds);
+    st.className = "ok";
+    st.textContent = (added === 1 ? "1 recipe added." : added + " recipes added.") + (skipped ? " " + skipped + " were already on this phone." : "");
+    updateCount();
+  } catch (e) {
+    st.className = "bad";
+    st.textContent = "This is not an Igikoni recipe file.";
+  }
+}
+
+/* ===========================================================
+   TIMERS
+   =========================================================== */
+let audioCtx = null, tickHandle = null;
+function ensureAudio() {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+  } catch (e) {}
+}
+function beep() {
+  if (!audioCtx) return;
+  const now = audioCtx.currentTime;
+  for (let k = 0; k < 3; k++) {
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = "square"; o.frequency.value = 880;
+    g.gain.setValueAtTime(0.0001, now + k * 0.5);
+    g.gain.exponentialRampToValueAtTime(0.25, now + k * 0.5 + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + k * 0.5 + 0.35);
+    o.connect(g).connect(audioCtx.destination);
+    o.start(now + k * 0.5); o.stop(now + k * 0.5 + 0.4);
+  }
+}
+function startTimer(stepNo, minutes) {
+  ensureAudio();
+  state.timers.push({id: Math.random().toString(36).slice(2), stepNo, end: Date.now() + minutes * 60000, lastRing: 0});
+  if (!tickHandle) tickHandle = setInterval(tickTimers, 500);
+  tickTimers();
+  toast("Timer started for step " + stepNo + ".");
+}
+function tickTimers() {
+  const box = $("#timers");
+  box.textContent = "";
+  const now = Date.now();
+  for (const t of state.timers) {
+    const left = Math.max(0, t.end - now);
+    const ringing = left === 0;
+    if (ringing && now - t.lastRing > 4000) {
+      t.lastRing = now;
+      beep();
+      if (navigator.vibrate) navigator.vibrate([400, 200, 400, 200, 400]);
+    }
+    const mm = Math.floor(left / 60000), ss = Math.floor((left % 60000) / 1000);
+    box.append(h("div", {class: "timer" + (ringing ? " ring" : "")},
+      h("div", null,
+        h("div", {class: "tt", text: ringing ? "Step " + t.stepNo + " is ready" : "Step " + t.stepNo + " timer"}),
+        h("div", {class: "clock", text: ringing ? "Time is up" : mm + ":" + String(ss).padStart(2, "0")})),
+      h("button", {type: "button", onclick: () => stopTimer(t.id)}, ringing ? "OK" : "Stop")));
+  }
+  document.body.classList.toggle("has-timers", state.timers.length > 0);
+  if (!state.timers.length && tickHandle) { clearInterval(tickHandle); tickHandle = null; }
+}
+function stopTimer(id) {
+  state.timers = state.timers.filter(t => t.id !== id);
+  if (navigator.vibrate) navigator.vibrate(0);
+  tickTimers();
+}
+
+/* ===========================================================
+   SETTINGS
+   =========================================================== */
+function openSettings(push = true) {
+  show("settings", push);
+  $("#storage-warning").hidden = store.ok;
+  $("#s-key").value = store.get(K.key, "") || "";
+  $("#s-status").textContent = (!store.get(K.key, "") && BUILT_IN_KEY) ? "A key is built into this file." : "";
+  $("#s-status").className = "";
+  $("#s-import-status").textContent = "";
+  fillModels();
+  const fam = $("#s-family");
+  fam.textContent = "";
+  fam.append(h("option", {value: "0"}, "Use the number in each recipe"));
+  for (let n = 1; n <= 20; n++) fam.append(h("option", {value: String(n)}, n + (n === 1 ? " person" : " people")));
+  fam.value = String(familySize());
+  $("#s-voice").value = store.get(K.voice, "Kore");
+  renderSheetSettings();
+  updateCount();
+}
+function updateCount() {
+  const n = allRecipes().length;
+  $("#s-count").textContent = (n === 1 ? "1 recipe is saved on this phone." : n + " recipes are saved on this phone.") +
+    (syncOn() ? " Deleting here also deletes them in the Google Sheet and on the other phone." : "");
+}
+function fillModels() {
+  const sel = $("#s-model");
+  const cache = store.get(K.models, null);
+  const list = (cache && cache.list) || FALLBACK_MODELS;
+  const chosen = store.get(K.model, "auto");
+  sel.textContent = "";
+  sel.append(h("option", {value: "auto"}, "Automatic (recommended)"));
+  for (const m of [...new Set([...(chosen !== "auto" ? [chosen] : []), ...list])]) sel.append(h("option", {value: m}, m));
+  sel.value = chosen;
+}
+$("#s-model").addEventListener("change", e => store.set(K.model, e.target.value));
+$("#s-family").addEventListener("change", e => { store.set(K.family, parseInt(e.target.value, 10) || 0); toast("Saved."); });
+$("#s-show").addEventListener("click", () => {
+  const i = $("#s-key");
+  i.type = i.type === "password" ? "text" : "password";
+  $("#s-show").textContent = i.type === "password" ? "Show" : "Hide";
+});
+$("#s-save").addEventListener("click", async () => {
+  const key = $("#s-key").value.trim();
+  const st = $("#s-status");
+  if (!key) { store.del(K.key); st.className = ""; st.textContent = BUILT_IN_KEY ? "Using the key built into this file." : "No key saved."; return; }
+  store.set(K.key, key);
+  st.className = ""; st.textContent = "Testing the key…";
+  try {
+    const ranked = rankModels(await listModels(key));
+    store.set(K.models, {key: key.slice(-6), at: Date.now(), list: ranked});
+    fillModels();
+    st.className = "ok";
+    st.textContent = ranked.length ? "The key works. Best model now: " + ranked[0] + "." : "The key works.";
+  } catch (e) {
+    st.className = "bad";
+    st.textContent = e.kind === "key" ? "This key does not work. Check that you copied all of it."
+      : e instanceof TypeError ? "Saved. Could not test it now (no internet?)."
+      : "Saved. Test failed: " + (e.message || "").slice(0, 100);
+  }
+});
+$("#s-export").addEventListener("click", () => {
+  const d = new Date();
+  exportRecipes(allRecipes(), "igikoni-recipes-" + d.toISOString().slice(0, 10) + ".json");
+});
+$("#s-import").addEventListener("change", async e => { await importRecipes(e.target.files[0]); e.target.value = ""; });
+twoTap($("#s-clear"), "Delete all saved recipes", "Tap again to delete all", () => {
+  deleteRecipes(allRecipes().map(r => r.id));
+  updateCount();
+  toast("All recipes deleted.");
+});
+
+/* ===========================================================
+   READ ALOUD (Gemini voice, Kinyarwanda and English)
+   =========================================================== */
+const TTS_MODELS = ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts", "gemini-3.1-flash-tts-preview"];
+const SILENT_WAV = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+const ttsCache = new Map();
+const speech = {audio: null, id: null, mode: "idle", abort: null, good: null};
+const speakerIcon = () => svg("0 0 24 24", '<path d="M11 5L6 9H2v6h4l5 4V5z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>');
+
+function listenButton(id, getSpeech, text) {
+  const b = h("button", {type: "button", class: "btn small quiet listen", "data-listen": id}, speakerIcon(), h("span", {text}));
+  b.addEventListener("click", () => toggleSpeech(id, getSpeech));
+  if (speech.id === id) setTimeout(() => setListen(id, speech.mode), 0);
+  return b;
+}
+function setListen(id, mode) {
+  if (speech.id === id) speech.mode = mode;
+  for (const b of document.querySelectorAll('[data-listen="' + id + '"]')) {
+    b.classList.toggle("playing", mode === "playing");
+    b.setAttribute("aria-busy", String(mode === "loading"));
+    b.querySelector("span").textContent = mode === "loading" ? "Loading…" : mode === "playing" ? "Stop" : "Listen";
+  }
+}
+async function toggleSpeech(id, getSpeech) {
+  if (speech.id === id) { stopSpeech(); return; }
+  stopSpeech();
+  const {text, lang} = getSpeech();
+  if (!text) return;
+  speech.id = id;
+  const audio = speech.audio || (speech.audio = new Audio());
+  try { audio.src = SILENT_WAV; audio.play().catch(() => {}); } catch (e) {}   // unlocks sound on this tap
+  setListen(id, "loading");
+  const controller = new AbortController();
+  speech.abort = controller;
+  try {
+    const url = await ttsUrl(text, lang, controller.signal);
+    if (speech.id !== id) return;
+    audio.onended = () => { if (speech.id === id) stopSpeech(); };
+    audio.src = url;
+    await audio.play();
+    setListen(id, "playing");
+  } catch (e) {
+    if (speech.id !== id || e.name === "AbortError") return;
+    stopSpeech();
+    if (lang === "en" && "speechSynthesis" in window && e.kind !== "key" && e.kind !== "nokey") { browserSpeak(text, id); return; }
+    toast(ttsError(e), 6000);
+  }
+}
+function stopSpeech() {
+  const id = speech.id;
+  speech.id = null;
+  if (speech.abort) { speech.abort.abort(); speech.abort = null; }
+  if (speech.audio) { speech.audio.onended = null; try { speech.audio.pause(); } catch (e) {} }
+  if ("speechSynthesis" in window) { try { speechSynthesis.cancel(); } catch (e) {} }
+  if (id) setListen(id, "idle");
+}
+/* English only: the phone's own voice, when Gemini cannot be reached. */
+function browserSpeak(text, id) {
+  try {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-GB"; u.rate = 0.9;
+    u.onend = () => { if (speech.id === id) stopSpeech(); };
+    speech.id = id;
+    speechSynthesis.speak(u);
+    setListen(id, "playing");
+  } catch (e) { toast("This phone cannot read aloud."); }
+}
+function ttsError(e) {
+  switch (e.kind) {
+    case "nokey": return "Reading aloud needs the Gemini key. Add it in Settings.";
+    case "key": return "The Gemini key does not work. Open Settings and check the key.";
+    case "network": return "No internet. Reading aloud needs internet.";
+    case "busy": return "Google is busy. Try again in one minute.";
+    default: return "Reading aloud did not work. Try again later.";
+  }
+}
+async function ttsUrl(text, lang, signal) {
+  const key = getKey();
+  if (!key) throw new AppError("nokey", "");
+  const voice = store.get(K.voice, "Kore");
+  const ck = voice + "|" + text;
+  if (ttsCache.has(ck)) return ttsCache.get(ck);
+  const style = (lang === "rw" ? "Kinyarwanda. " : "") + "Slow, calm and clear, like a friendly cooking teacher.";
+  let combos = [];
+  for (const m of TTS_MODELS) for (const shape of ["interactions", "generate"]) combos.push({m, shape});
+  if (speech.good) combos = [speech.good, ...combos.filter(c => c.m !== speech.good.m || c.shape !== speech.good.shape)];
+  let lastErr = null;
+  const busyModels = new Set();
+  for (const c of combos) {
+    if (busyModels.has(c.m)) continue;
+    try {
+      const a = await ttsCall(c.shape, c.m, key, text, voice, style, signal);
+      speech.good = c;
+      const url = URL.createObjectURL(audioBlob(a));
+      ttsCache.set(ck, url);
+      return url;
+    } catch (e) {
+      if (e.name === "AbortError") throw e;
+      if (e instanceof TypeError) throw new AppError("network", e.message);
+      if (e.kind === "key") throw e;
+      lastErr = e;
+      if (e.kind === "busy") busyModels.add(c.m);
+    }
+  }
+  throw lastErr || new AppError("other", "No voice");
+}
+async function ttsCall(shape, model, key, text, voice, style, signal) {
+  let url, body;
+  if (shape === "interactions") {
+    url = API + "/interactions";
+    body = {model, input: [{type: "user_input", content: [{type: "text", text, annotations: [{type: "speech_metadata", style}]}]}],
+      response_format: {type: "audio"}, generation_config: {speech_config: [{voice}]}};
+  } else {
+    url = API + "/models/" + encodeURIComponent(model) + ":generateContent";
+    body = {contents: [{role: "user", parts: [{text}]}],
+      generationConfig: {responseModalities: ["AUDIO"], speechConfig: {voiceConfig: {prebuiltVoiceConfig: {voiceName: voice}}}}};
+  }
+  const r = await fetch(url, {method: "POST", headers: {"Content-Type": "application/json", "x-goog-api-key": key}, body: JSON.stringify(body), signal});
+  if (!r.ok) throw await apiError(r);
+  const a = findAudio(await r.json());
+  if (!a) throw new AppError("empty", "No audio");
+  return a;
+}
+/* Finds the (last) audio part in either answer format. */
+function findAudio(o, depth = 0) {
+  if (!o || typeof o !== "object" || depth > 10) return null;
+  if (Array.isArray(o)) { for (let i = o.length - 1; i >= 0; i--) { const r = findAudio(o[i], depth + 1); if (r) return r; } return null; }
+  const inl = o.inlineData || o.inline_data;
+  if (inl && typeof inl.data === "string" && inl.data.length > 40) return {data: inl.data, mime: String(inl.mimeType || inl.mime_type || "")};
+  if (o.type === "audio" && typeof o.data === "string" && o.data.length > 40) return {data: o.data, mime: String(o.mime_type || o.mimeType || "")};
+  for (const k of Object.keys(o)) { if (k === "data") continue; const r = findAudio(o[k], depth + 1); if (r) return r; }
+  return null;
+}
+function audioBlob(a) {
+  const bin = atob(a.data);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const riff = bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46;
+  if (riff || /wav/i.test(a.mime)) return new Blob([bytes], {type: "audio/wav"});
+  if (/mpeg|mp3/i.test(a.mime)) return new Blob([bytes], {type: "audio/mpeg"});
+  if (/ogg|opus/i.test(a.mime)) return new Blob([bytes], {type: "audio/ogg"});
+  const rate = parseInt((a.mime.match(/rate=(\d+)/) || [])[1] || "24000", 10);   // raw 16-bit PCM, mono
+  return new Blob([wavHeader(bytes.length, rate), bytes], {type: "audio/wav"});
+}
+function wavHeader(len, rate) {
+  const b = new ArrayBuffer(44), v = new DataView(b);
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, "RIFF"); v.setUint32(4, 36 + len, true); w(8, "WAVE"); w(12, "fmt ");
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  w(36, "data"); v.setUint32(40, len, true);
+  return b;
+}
+/* What to read. Kinyarwanda when Kinyarwanda or Both is chosen. */
+function speakLang() { return state.lang === "en" ? "en" : "rw"; }
+function speechStep(s, n) {
+  const rw = speakLang() === "rw" && s.rw;
+  return rw ? {text: "Intambwe ya " + (n + 1) + ". " + s.rw, lang: "rw"} : {text: "Step " + (n + 1) + ". " + (s.en || s.rw), lang: "en"};
+}
+function spokenCount(c, rw) {
+  const q = c < 1 ? Math.round(c * 4) / 4 : Math.round(c * 2) / 2;
+  const whole = Math.floor(q), frac = q - whole;
+  const fr = rw ? {0.25: "kimwe cya kane", 0.5: "igice", 0.75: "bitatu bya kane"} : {0.25: "a quarter", 0.5: "a half", 0.75: "three quarters"};
+  if (!frac) return String(whole || 1);
+  if (!whole) return fr[frac];
+  return whole + (rw ? " n'" : " and ") + fr[frac];
+}
+/* Kinyarwanda puts the unit first: "garama 500", "ibiro 2". Liquids are read in millilitres. */
+function spokenAmount(i, f, rw) {
+  const say = (num, en, kin) => rw ? kin + " " + num : num + " " + en;
+  if (i.count != null) return spokenCount(i.count * f, rw);
+  if (i.ml != null) {
+    const ml = i.ml * f;
+    return ml >= 1000 ? say(Math.round(ml / 100) / 10, "litres", "litiro") : say(roundAmount(ml), "millilitres", "mililitiro");
+  }
+  if (i.grams != null) {
+    const g = i.grams * f;
+    return g >= 1000 ? say(Math.round(g / 100) / 10, "kilos", "ibiro") : say(roundAmount(g), "grams", "garama");
+  }
+  return "";
+}
+function speechIngredients(d, f) {
+  const rw = speakLang() === "rw";
+  const lines = d.ingredients.map(i => {
+    const name = rw ? (i.name_rw || i.name_en) : (i.name_en || i.name_rw);
+    const amt = spokenAmount(i, f, rw);
+    return name + (amt ? ", " + amt : "");
+  });
+  const head = rw ? ((d.labels_rw && d.labels_rw.ingredients) || "Ibikoresho") : "Ingredients";
+  return {text: head + ".\n" + lines.join(".\n") + ".", lang: rw ? "rw" : "en"};
+}
+
+/* ===========================================================
+   GOOGLE SHEET SYNC
+   Recipes, the shopping list and prices paid are kept the same
+   on all connected phones, through a small Google Apps Script.
+   =========================================================== */
+const SHEET_URL = /^https:\/\/script\.google\.com\/(a\/macros\/[^/\s]+|macros)\/s\/[A-Za-z0-9_-]+\/exec$/;
+const syncCfg = () => store.get(K.sync, null);
+const syncOn = () => { const c = syncCfg(); return !!(c && c.url && c.token); };
+function markDirty(ids) {
+  if (!syncOn() || !ids || !ids.length) return;
+  const d = new Set(store.get(K.dirty, []));
+  ids.forEach(id => d.add(id));
+  store.set(K.dirty, [...d]);
+  scheduleSync();
+}
+function scheduleSync(ms = 2500) {
+  if (!syncOn()) return;
+  clearTimeout(state.syncTimer);
+  state.syncTimer = setTimeout(() => syncNow(), ms);
+}
+function recipeView(r) {
+  const d = r.data;
+  const ings = d.ingredients.map(i => {
+    const a = i.count != null ? fmtCount(i.count) : i.grams != null ? fmtNum(roundAmount(i.grams)) + " g" : i.ml != null ? fmtNum(roundAmount(i.ml)) + " ml" : "";
+    return (a ? a + " " : "") + (i.name_en || i.name_rw);
+  }).join("\n");
+  return [d.title_en, d.title_rw, d.title_original, d.servings, r.fav ? "★" : "", r.notes || "", ings, fmtDate(r.created), r.source || ""];
+}
+function shopViewRows(L) {
+  if (!L) return [];
+  const sec = it => it.pantry ? EN_LABELS.check_home : EN_LABELS["aisle_" + (AISLES.includes(it.aisle) ? it.aisle : "other")];
+  const ai = it => AISLES.indexOf(AISLES.includes(it.aisle) ? it.aisle : "other");
+  const items = [...L.items].sort((a, b) => (a.pantry - b.pantry) || (ai(a) - ai(b)) || a.en.localeCompare(b.en));
+  const rows = items.map(it => {
+    const a = shopAmount(it);
+    return [sec(it), it.en, it.rw || "", a.main === "–" ? "" : a.main + (a.sub ? " (" + a.sub + ")" : ""), it.got ? "✓" : "", it.price || "", it.from.map(x => x.en).join(", ")];
+  });
+  for (const x of L.extras) rows.push(["Other", x.text, "", "", x.got ? "✓" : "", x.price || "", ""]);
+  return rows;
+}
+
+async function syncNow() {
+  if (!syncOn()) return {ok: false};
+  if (state.syncing) { state.syncAgain = true; return {ok: false, busy: true}; }
+  state.syncing = true;
+  clearTimeout(state.syncTimer);
+  const cfg = syncCfg();
+  const since = store.get(K.since, 0);
+  const tomb = store.get(K.tomb, {});
+  const byId = new Map(allRecipes().map(r => [r.id, r]));
+  const sent = {}, recipes = [];
+  for (const id of store.get(K.dirty, [])) {
+    const r = byId.get(id);
+    if (r) {
+      const u = r.updated || r.created || 0;
+      sent[id] = u;
+      recipes.push(Object.assign({}, r, {updated: u, view: recipeView(r)}));
+    } else if (tomb[id]) {
+      sent[id] = tomb[id];
+      recipes.push({id, updated: tomb[id], deleted: true, view: []});
+    }
+  }
+  const shopStamp = store.get(K.shopStamp, 0);
+  const shopDirty = store.get(K.shopDirty, false) && shopStamp > 0;
+  const shopData = store.get(K.shop, null);
+  const pq = store.get(K.pq, {});
+  const payload = {token: cfg.token, since, recipes,
+    shop: shopDirty ? {updated: shopStamp, data: shopData, view: shopViewRows(shopData)} : null,
+    purchases: Object.values(pq)};
+  let res;
+  try {
+    const r = await fetch(cfg.url, {method: "POST", body: JSON.stringify(payload)});   // plain text body: no extra permission check
+    const text = await r.text();
+    try { res = JSON.parse(text); } catch (e) { throw new AppError("sheet", "notjson"); }
+    if (!res || !res.ok) throw new AppError(res && res.error === "secret" ? "secret" : "sheet", String((res && res.error) || ""));
+  } catch (e) {
+    const msg = sheetErrorText(e);
+    store.set(K.syncInfo, {at: Date.now(), ok: false, msg});
+    state.syncing = false; state.syncAgain = false;
+    renderSyncLine();
+    return {ok: false, msg};
+  }
+  // Forget what was sent, unless it changed again while sending
+  const dirtyNow = new Set(store.get(K.dirty, []));
+  const after = new Map(allRecipes().map(r => [r.id, r]));
+  const tombNow = store.get(K.tomb, {});
+  for (const id of Object.keys(sent)) {
+    const r = after.get(id);
+    if ((r ? (r.updated || r.created || 0) : tombNow[id]) === sent[id]) dirtyNow.delete(id);
+  }
+  store.set(K.dirty, [...dirtyNow]);
+  if (shopDirty && store.get(K.shopStamp, 0) === shopStamp) store.set(K.shopDirty, false);
+  const left = store.get(K.pq, {});
+  for (const [k, v] of Object.entries(pq)) if (JSON.stringify(left[k]) === JSON.stringify(v)) delete left[k];
+  store.set(K.pq, left);
+  // Take what came from the Sheet
+  const changed = applyRemote(res);
+  store.set(K.since, Number(res.now) || since);
+  store.set(K.syncInfo, {at: Date.now(), ok: true, total: Number(res.total) || 0});
+  state.syncing = false;
+  afterRemote(changed);
+  renderSyncLine();
+  if (state.syncAgain || dirtyNow.size || store.get(K.shopDirty, false) || Object.keys(left).length) {
+    state.syncAgain = false;
+    scheduleSync(1000);
+  }
+  return {ok: true, changed, total: Number(res.total) || 0};
+}
+function sheetErrorText(e) {
+  if (e instanceof TypeError) return "No internet, or the script link is wrong.";
+  if (e.kind === "secret") return "The secret word does not match the one in the script.";
+  if (e.message === "notjson") return "The script did not answer. Check the link, and that it is deployed with access: Anyone.";
+  return "The Google Sheet gave an error: " + String(e.message || "").slice(0, 120);
+}
+const ID_OK = /^[A-Za-z0-9_-]{2,60}$/;
+function applyRemote(res) {
+  const changed = {recipes: 0, shop: false};
+  const tomb = store.get(K.tomb, {});
+  let list = allRecipes();
+  const byId = new Map(list.map(r => [r.id, r]));
+  for (const rec of Array.isArray(res.recipes) ? res.recipes : []) {
+    if (!rec || typeof rec !== "object" || typeof rec.id !== "string" || !ID_OK.test(rec.id)) continue;
+    const u = Number(rec.updated) || 0;
+    const local = byId.get(rec.id);
+    const localU = local ? (local.updated || local.created || 0) : 0;
+    if (rec.deleted) {
+      if (local && localU <= u) { list = list.filter(r => r.id !== rec.id); byId.delete(rec.id); changed.recipes++; }
+      if (!tomb[rec.id] || tomb[rec.id] < u) tomb[rec.id] = u;
+      continue;
+    }
+    if (tomb[rec.id] && tomb[rec.id] >= u) continue;
+    if (local && localU >= u) continue;
+    if (!rec.data || typeof rec.data !== "object") continue;
+    const clean = {id: rec.id, created: Number(rec.created) || u, updated: u, fav: !!rec.fav,
+      notes: typeof rec.notes === "string" ? rec.notes.slice(0, 5000) : "",
+      source: typeof rec.source === "string" && /^https?:\/\//.test(rec.source) ? rec.source.slice(0, 500) : "",
+      data: normalize(rec.data)};
+    if (typeof rec.parent === "string" && ID_OK.test(rec.parent)) clean.parent = rec.parent;
+    list = local ? list.map(r => r.id === rec.id ? clean : r) : list.concat([clean]);
+    byId.set(rec.id, clean);
+    changed.recipes++;
+  }
+  store.set(K.tomb, tomb);
+  if (changed.recipes) { list.sort((a, b) => b.created - a.created); saveRecipes(list); }
+
+  if (res.shop && typeof res.shop === "object") {
+    const u = Number(res.shop.updated) || 0;
+    if (u > store.get(K.shopStamp, 0)) {
+      const data = cleanShop(res.shop.data);
+      if (data) store.set(K.shop, data); else store.del(K.shop);
+      store.set(K.shopStamp, u);
+      store.set(K.shopDirty, false);
+      const sel = {};
+      if (data) for (const r of data.recipes) if (byId.has(r.id)) sel[r.id] = r.people;
+      store.set(K.sel, sel);
+      changed.shop = true;
+    }
+  }
+  return changed;
+}
+/* A shopping list from the Sheet is checked field by field before it is used. */
+function cleanShop(d) {
+  if (!d || typeof d !== "object" || !Array.isArray(d.items)) return null;
+  const s = v => typeof v === "string" ? v.slice(0, 200) : "";
+  const n = v => typeof v === "number" && isFinite(v) ? v : 0;
+  const price = v => typeof v === "number" && isFinite(v) && v > 0 ? Math.round(v) : null;
+  const labels = {};
+  if (d.labels && typeof d.labels === "object") for (const [k, v] of Object.entries(d.labels)) if (typeof v === "string") labels[k] = v.slice(0, 120);
+  return {
+    created: n(d.created) || Date.now(), updated: n(d.updated) || Date.now(),
+    recipes: (Array.isArray(d.recipes) ? d.recipes : []).filter(r => r && typeof r.id === "string").slice(0, 50)
+      .map(r => ({id: r.id.slice(0, 60), en: s(r.en), rw: s(r.rw), people: Math.max(1, Math.min(60, n(r.people) || 1))})),
+    items: d.items.filter(i => i && typeof i.key === "string").slice(0, 400).map(i => ({
+      key: i.key.slice(0, 120), en: s(i.en) || i.key.slice(0, 120), rw: s(i.rw),
+      aisle: AISLES.includes(i.aisle) ? i.aisle : "other", pantry: i.pantry === true,
+      g: n(i.g), gAll: !!i.gAll, ml: n(i.ml), mlAll: !!i.mlAll, n: n(i.n), nAll: !!i.nAll,
+      from: (Array.isArray(i.from) ? i.from : []).slice(0, 20).map(x => ({en: s(x && x.en), rw: s(x && x.rw)})),
+      got: !!i.got, price: price(i.price)})),
+    extras: (Array.isArray(d.extras) ? d.extras : []).filter(x => x && typeof x.id === "string").slice(0, 200)
+      .map(x => ({id: x.id.slice(0, 40), text: s(x.text), got: !!x.got, price: price(x.price)})),
+    labels
+  };
+}
+function afterRemote(c) {
+  if (!c.recipes && !c.shop) return;
+  if (!$("#v-home").hidden) renderHome();
+  else if (!$("#v-shop").hidden && c.shop) {
+    const a = document.activeElement;
+    if (!store.get(K.shop, null)) history.back();
+    else if (!(a && a.tagName === "INPUT" && a.closest("#shop"))) renderShop();
+  } else if (!$("#v-recipe").hidden && state.current && !findRecipe(state.current.id)) {
+    toast("This recipe was deleted on the other phone.");
+  }
+  if (c.recipes) toast(c.recipes === 1 ? "1 recipe was updated from the Google Sheet." : c.recipes + " recipes were updated from the Google Sheet.");
+  else if (c.shop) toast("The shopping list was updated from the other phone.");
+}
+function timeAgo(t) {
+  const s = Math.round((Date.now() - t) / 1000);
+  if (s < 60) return "just now";
+  if (s < 3600) return Math.round(s / 60) + " min ago";
+  const d = new Date(t);
+  return (Date.now() - t < 86400000 ? "" : fmtDate(t) + ", ") + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+}
+function syncText() {
+  const info = store.get(K.syncInfo, null);
+  if (!info) return {text: "Google Sheet: connecting…", bad: false};
+  if (info.ok) return {text: "Google Sheet: synced " + timeAgo(info.at) + ".", bad: false};
+  return {text: "Google Sheet: not synced. " + info.msg, bad: true};
+}
+function renderSyncLine() {
+  const line = $("#sync-line");
+  if (!syncOn()) { line.hidden = true; }
+  else { const t = syncText(); line.hidden = false; line.textContent = t.text; line.classList.toggle("bad", t.bad); }
+  if (!$("#v-settings").hidden) renderSheetSettings();
+}
+
+/* Connecting a phone sends everything it has, then takes what the Sheet has. */
+async function connectSheet(url, token) {
+  store.set(K.sync, {url, token});
+  store.set(K.since, 0);
+  store.set(K.syncInfo, null);
+  store.set(K.dirty, [...new Set([...allRecipes().map(r => r.id), ...Object.keys(store.get(K.tomb, {}))])]);
+  const shop = store.get(K.shop, null);
+  if (shop && !store.get(K.shopStamp, 0)) store.set(K.shopStamp, shop.updated || Date.now());
+  store.set(K.shopDirty, !!shop);
+  return syncNow();
+}
+function renderSheetSettings() {
+  const on = syncOn(), cfg = syncCfg();
+  const st = $("#s-sheet-status");
+  $("#s-sheet-sync").hidden = !on;
+  $("#s-sheet-more").hidden = !on;
+  $("#s-sheet-save").textContent = on ? "Save" : "Connect";
+  if (document.activeElement !== $("#s-sheet-url")) $("#s-sheet-url").value = cfg ? cfg.url : "";
+  if (document.activeElement !== $("#s-sheet-secret")) $("#s-sheet-secret").value = cfg ? cfg.token : "";
+  if (!on) { st.className = ""; st.textContent = ""; return; }
+  const info = store.get(K.syncInfo, null);
+  const t = syncText();
+  st.className = t.bad ? "bad" : "ok";
+  st.textContent = t.text + (info && info.ok ? " The Sheet has " + info.total + (info.total === 1 ? " recipe." : " recipes.") : "");
+}
+$("#s-sheet-save").addEventListener("click", async () => {
+  const url = $("#s-sheet-url").value.trim(), token = $("#s-sheet-secret").value.trim();
+  const st = $("#s-sheet-status");
+  if (!SHEET_URL.test(url)) { st.className = "bad"; st.textContent = "This is not a script link. It starts with https://script.google.com/macros/s/ and ends with /exec."; return; }
+  if (token.length < 8) { st.className = "bad"; st.textContent = "The secret word needs at least 8 letters or numbers."; return; }
+  st.className = ""; st.textContent = "Connecting…";
+  await connectSheet(url, token);
+  renderSheetSettings();
+});
+$("#s-sheet-sync").addEventListener("click", async () => {
+  $("#s-sheet-status").className = ""; $("#s-sheet-status").textContent = "Syncing…";
+  await syncNow();
+  renderSheetSettings();
+});
+twoTap($("#s-sheet-off"), "Disconnect", "Tap again to disconnect", () => {
+  [K.sync, K.since, K.dirty, K.pq, K.syncInfo].forEach(k => store.del(k));
+  renderSheetSettings(); renderSyncLine();
+  toast("Disconnected. The recipes stay on this phone.");
+});
+$("#s-sheet-share").addEventListener("click", () => {
+  const c = syncCfg(); if (!c) return;
+  const code = btoa(unescape(encodeURIComponent(JSON.stringify({u: c.url, t: c.token})))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  if (location.protocol === "https:") {
+    shareText("Igikoni", "Open this link on the other phone to connect it to our recipes:\n" + location.origin + location.pathname + "#connect=" + code);
+  } else {
+    shareText("Igikoni", "Igikoni – Google Sheet\nScript link: " + c.url + "\nSecret word: " + c.token + "\n\nOn the other phone: Settings → Google Sheet. Paste both and press Connect.");
+  }
+});
+/* A connect link (…#connect=…) from the other phone. */
+function readConnectLink() {
+  const m = location.hash.match(/connect=([A-Za-z0-9_-]+)/);
+  if (!m) return;
+  history.replaceState(null, "", location.pathname + location.search);
+  try {
+    const j = JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g, "+").replace(/_/g, "/")))));
+    const c = syncCfg();
+    if (!j || !SHEET_URL.test(j.u) || typeof j.t !== "string" || j.t.length < 8) return;
+    if (c && c.url === j.u && c.token === j.t) return;
+    state.pendingConnect = j;
+    $("#connect-notice").hidden = false;
+  } catch (e) {}
+}
+$("#connect-yes").addEventListener("click", async () => {
+  const j = state.pendingConnect; if (!j) return;
+  $("#connect-notice").hidden = true;
+  state.pendingConnect = null;
+  const r = await connectSheet(j.u, j.t);
+  toast(r.ok ? "Connected to the Google Sheet." : r.msg || "Could not connect.", 5000);
+});
+$("#connect-no").addEventListener("click", () => { $("#connect-notice").hidden = true; state.pendingConnect = null; });
+$("#s-voice").addEventListener("change", e => { store.set(K.voice, e.target.value); toast("Saved."); });
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible" || !syncOn()) return;
+  const info = store.get(K.syncInfo, null);
+  if (!info || Date.now() - info.at > 60000) syncNow();
+});
+window.addEventListener("online", () => { if (syncOn()) syncNow(); });
+
+/* ---------- start ---------- */
+(() => {   // forget deletions older than 4 months
+  const tomb = store.get(K.tomb, {}), cut = Date.now() - 120 * 86400000;
+  for (const [id, t] of Object.entries(tomb)) if (t < cut) delete tomb[id];
+  store.set(K.tomb, tomb);
+})();
+/* Web version: offline use and "Add to home screen". */
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault();
+  state.installPrompt = e;
+  if (!store.get("igikoni.installno", false)) $("#install-notice").hidden = false;
+});
+window.addEventListener("appinstalled", () => { $("#install-notice").hidden = true; state.installPrompt = null; });
+$("#install-yes").addEventListener("click", async () => {
+  const p = state.installPrompt; if (!p) return;
+  $("#install-notice").hidden = true;
+  try { p.prompt(); await p.userChoice; } catch (e) {}
+  state.installPrompt = null;
+});
+$("#install-no").addEventListener("click", () => { $("#install-notice").hidden = true; store.set("igikoni.installno", true); });
+
+readConnectLink();
+history.replaceState({v: "home"}, "");
+renderHome();
+if (syncOn()) setTimeout(() => syncNow(), 400);
+</script>
+</body>
+</html>
