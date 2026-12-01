@@ -201,6 +201,10 @@ ol.steps li{display:grid;grid-template-columns:44px 1fr;gap:10px;padding:14px 0;
 ol.steps .num{width:40px;height:40px;border-radius:50%;border:2px solid var(--ink);background:#fff;font-weight:800;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
 ol.steps li.done .num{background:var(--leaf);border-color:var(--leaf);color:#fff}
 ol.steps li.done .txt{color:var(--muted)}
+ol.steps li.reading{background:var(--note);border-radius:12px;box-shadow:0 0 0 6px var(--note)}
+.listen-row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.summary-box{margin:0 0 8px;padding:12px 14px;background:#F2F6EE;border-left:4px solid var(--leaf);border-radius:0 12px 12px 0}
+.summary-box b{display:block;margin-bottom:4px}
 ol.steps .txt{padding-top:6px}
 ol.steps .btn{margin-top:10px}
 
@@ -513,7 +517,7 @@ body.has-timers .toast{bottom:calc(120px + env(safe-area-inset-bottom))}
       <p id="s-import-status" aria-live="polite"></p>
       <p style="margin-top:18px"><button class="btn small danger" id="s-clear" type="button">Delete all saved recipes</button></p>
     </div>
-    <p class="small-print" style="margin:0 0 30px">Igikoni 1.4</p>
+    <p class="small-print" style="margin:0 0 30px">Igikoni 1.5</p>
   </div>
 </section>
 
@@ -934,11 +938,13 @@ Return ONLY one JSON object. No markdown, no comments. Use exactly this shape:
   "steps": [{"en": "", "rw": "", "minutes": null}],
   "tips": [{"en": "", "rw": ""}],
   "youtube": [{"query": "", "about_en": "", "about_rw": ""}],
+  "summary_en": "",
+  "summary_rw": "",
   "problems_en": "",
   "problems_rw": "",
   "change_en": "",
   "change_rw": "",
-  "labels_rw": {"ingredients": "", "steps": "", "tips": "", "videos": "", "people": "", "prep": "", "cook": "", "oven": "", "recipe_said": "", "local_swap": "", "check_this": "", "shopping": "", "check_home": "", "aisle_veg": "", "aisle_meat": "", "aisle_dairy": "", "aisle_dry": "", "aisle_bread": "", "aisle_spice": "", "aisle_drink": "", "aisle_other": ""}
+  "labels_rw": {"ingredients": "", "steps": "", "tips": "", "videos": "", "people": "", "prep": "", "cook": "", "oven": "", "recipe_said": "", "local_swap": "", "check_this": "", "shopping": "", "check_home": "", "aisle_veg": "", "aisle_meat": "", "aisle_dairy": "", "aisle_dry": "", "aisle_bread": "", "aisle_spice": "", "aisle_drink": "", "aisle_other": "", "summary": ""}
 }
 
 RULES
@@ -987,6 +993,12 @@ Honesty
 - Do not invent ingredients, amounts or steps. If something is unclear or cannot be read, give your best reading and explain in problems_en and problems_rw which part to check.
 - tips: 0 to 4 short practical tips for this dish (serving, storing, common mistakes). Only useful ones.
 - change_en and change_rw stay empty unless you are asked to change a recipe.
+
+Short summary (read aloud before cooking)
+- summary_en: a short spoken overview of how to make the dish, 3 to 5 short sentences (about 30 seconds when read aloud).
+- Say what she will make and for how many people, the main stages in order, about how long it takes in total, and anything to do or start first (for example: heat the oven, soak the beans, take the butter out of the fridge, or something that must rest or cool).
+- Simple words. Do not list all the amounts.
+- summary_rw: the same overview in natural Kinyarwanda.
 
 YouTube
 - 3 short search phrases that will find good cooking videos: first the dish name in English plus "recipe"; then the dish name in the original language plus the word for recipe, if the original is not English (for example Swedish plus "recept"); then one for the hardest technique in the recipe (for example "how to make a roux"). about_en and about_rw say in a few words what the videos will show.
@@ -1256,6 +1268,7 @@ function normalize(d) {
     youtube: arr(d.youtube).map(y => ({query: str(y && y.query).slice(0, 120), about_en: str(y && y.about_en), about_rw: str(y && y.about_rw)})).filter(y => y.query).slice(0, 5),
     problems_en: str(d.problems_en), problems_rw: str(d.problems_rw),
     change_en: str(d.change_en), change_rw: str(d.change_rw),
+    summary_en: str(d.summary_en).slice(0, 1500), summary_rw: str(d.summary_rw).slice(0, 1500),
     labels_rw: labels
   };
 }
@@ -1267,7 +1280,7 @@ const EN_LABELS = {
   ingredients: "Ingredients", steps: "Steps", tips: "Tips", videos: "Videos for ideas",
   people: "People", prep: "Prepare", cook: "Cook", oven: "Oven",
   recipe_said: "Recipe said", local_swap: "In Rwanda", check_this: "Please check",
-  shopping: "Shopping list", check_home: "Check at home first",
+  shopping: "Shopping list", check_home: "Check at home first", summary: "Short summary",
   aisle_veg: "Vegetables and fruit", aisle_meat: "Meat and fish", aisle_dairy: "Milk, cheese and eggs",
   aisle_dry: "Flour, rice, oil and sauces", aisle_bread: "Bread", aisle_spice: "Salt and spices",
   aisle_drink: "Drinks", aisle_other: "Other things"
@@ -1373,7 +1386,7 @@ function renderRecipe() {
     const ol = h("ol", {class: "steps"});
     d.steps.forEach((s, n) => {
       const done = !!state.checks["s" + n];
-      ol.append(h("li", {class: done ? "done" : null},
+      ol.append(h("li", {class: (done ? "done" : "") + (speech.id === "all" && speech.step === n ? " reading" : "") || null, "data-step": String(n)},
         h("button", {type: "button", class: "num", "aria-pressed": String(done), "aria-label": "Step " + (n + 1) + (done ? ", done" : ", tap when done"), onclick: () => { state.checks["s" + n] = !done; renderRecipe(); }}, done ? "✓" : String(n + 1)),
         h("div", {class: "txt"},
           bi(s.en, s.rw, "div"),
@@ -1381,7 +1394,14 @@ function renderRecipe() {
             listenButton("s" + n, () => speechStep(s, n), "Listen"),
             s.minutes ? h("button", {type: "button", class: "btn small quiet", onclick: () => startTimer(n + 1, s.minutes)}, clockIcon(), "Timer " + s.minutes + " min") : null))));
     });
-    root.append(h("div", {class: "sec"}, h("h3", {text: label("steps")}), ol));
+    const hasSum = !!(d.summary_en || d.summary_rw);
+    root.append(h("div", {class: "sec"},
+      h("h3", {text: label("steps")}),
+      h("div", {class: "listen-row"},
+        listenButton("all", () => null, "All steps", () => playAllSteps(d)),
+        listenButton("sum", () => null, "Short summary", () => summaryClick(r))),
+      hasSum ? h("div", {class: "summary-box"}, h("b", {text: label("summary")}), bi(d.summary_en, d.summary_rw, "div")) : null,
+      ol));
   }
 
   // Tips
@@ -2281,18 +2301,18 @@ const ttsCache = new Map();
 const speech = {audio: null, id: null, mode: "idle", abort: null, good: null};
 const speakerIcon = () => svg("0 0 24 24", '<path d="M11 5L6 9H2v6h4l5 4V5z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>');
 
-function listenButton(id, getSpeech, text) {
-  const b = h("button", {type: "button", class: "btn small quiet listen", "data-listen": id}, speakerIcon(), h("span", {text}));
-  b.addEventListener("click", () => toggleSpeech(id, getSpeech));
-  if (speech.id === id) setTimeout(() => setListen(id, speech.mode), 0);
+function listenButton(id, getSpeech, text, onClick) {
+  const b = h("button", {type: "button", class: "btn small quiet listen", "data-listen": id, "data-label": text}, speakerIcon(), h("span", {text}));
+  b.addEventListener("click", onClick || (() => toggleSpeech(id, getSpeech)));
+  if (speech.id === id) setTimeout(() => setListen(id, speech.mode, speech.loadingText), 0);
   return b;
 }
-function setListen(id, mode) {
-  if (speech.id === id) speech.mode = mode;
+function setListen(id, mode, loadingText) {
+  if (speech.id === id) { speech.mode = mode; speech.loadingText = loadingText || ""; }
   for (const b of document.querySelectorAll('[data-listen="' + id + '"]')) {
     b.classList.toggle("playing", mode === "playing");
     b.setAttribute("aria-busy", String(mode === "loading"));
-    b.querySelector("span").textContent = mode === "loading" ? "Loading…" : mode === "playing" ? "Stop" : "Listen";
+    b.querySelector("span").textContent = mode === "loading" ? (loadingText || "Loading…") : mode === "playing" ? "Stop" : (b.dataset.label || "Listen");
   }
 }
 async function toggleSpeech(id, getSpeech) {
@@ -2323,11 +2343,156 @@ async function toggleSpeech(id, getSpeech) {
 function stopSpeech() {
   const id = speech.id;
   speech.id = null;
+  speech.step = null;
+  document.querySelectorAll("ol.steps li.reading").forEach(li => li.classList.remove("reading"));
+  if (speech.done) { const d = speech.done; speech.done = null; d(); }
   if (speech.abort) { speech.abort.abort(); speech.abort = null; }
   if (speech.audio) { speech.audio.onended = null; try { speech.audio.pause(); } catch (e) {} }
   if ("speechSynthesis" in window) { try { speechSynthesis.cancel(); } catch (e) {} }
   if (id) setListen(id, "idle");
 }
+/* "All steps": one step after the other. The next step is prepared while the current one plays. */
+function unlockAudio() {
+  const audio = speech.audio || (speech.audio = new Audio());
+  try { audio.src = SILENT_WAV; audio.play().catch(() => {}); } catch (e) {}
+  return audio;
+}
+function playUrl(audio, url) {
+  return new Promise((resolve, reject) => {
+    speech.done = resolve;
+    audio.onended = () => { speech.done = null; resolve(); };
+    audio.onerror = () => { speech.done = null; reject(new AppError("other", "audio")); };
+    audio.src = url;
+    audio.play().catch(err => { speech.done = null; reject(err); });
+  });
+}
+function markReading(n) {
+  speech.step = n;
+  document.querySelectorAll("ol.steps li.reading").forEach(li => li.classList.remove("reading"));
+  const li = document.querySelector('ol.steps li[data-step="' + n + '"]');
+  if (li) { li.classList.add("reading"); li.scrollIntoView({behavior: "smooth", block: "center"}); }
+}
+async function playAllSteps(d) {
+  const id = "all";
+  if (speech.id === id) { stopSpeech(); return; }
+  stopSpeech();
+  const items = d.steps.map((s, n) => speechStep(s, n));
+  if (!items.length) return;
+  const audio = unlockAudio();
+  speech.id = id;
+  setListen(id, "loading");
+  const controller = new AbortController();
+  speech.abort = controller;
+  let next = ttsUrl(items[0].text, items[0].lang, controller.signal);
+  for (let i = 0; i < items.length; i++) {
+    let url;
+    try { url = await next; }
+    catch (e) {
+      if (speech.id !== id || e.name === "AbortError") return;
+      stopSpeech();
+      if (items[i].lang === "en" && "speechSynthesis" in window && e.kind !== "key" && e.kind !== "nokey") { browserSpeakAll(items.slice(i), i); return; }
+      toast(ttsError(e), 6000);
+      return;
+    }
+    if (speech.id !== id) return;
+    if (i + 1 < items.length) { next = ttsUrl(items[i + 1].text, items[i + 1].lang, controller.signal); next.catch(() => {}); }
+    markReading(i);
+    setListen(id, "playing");
+    try { await playUrl(audio, url); } catch (e) { if (speech.id === id) { stopSpeech(); toast("The sound could not play."); } return; }
+    if (speech.id !== id) return;
+    if (i + 1 < items.length) await sleep(700);
+    if (speech.id !== id) return;
+  }
+  stopSpeech();
+}
+function browserSpeakAll(items, offset) {
+  try {
+    speech.id = "all";
+    items.forEach((it, k) => {
+      const u = new SpeechSynthesisUtterance(it.text);
+      u.lang = "en-GB"; u.rate = 0.9;
+      u.onstart = () => { if (speech.id === "all") markReading(offset + k); };
+      if (k === items.length - 1) u.onend = () => { if (speech.id === "all") stopSpeech(); };
+      speechSynthesis.speak(u);
+    });
+    setListen("all", "playing");
+  } catch (e) { stopSpeech(); toast("This phone cannot read aloud."); }
+}
+
+/* "Short summary": an overview to hear before cooking. Older recipes get one made the first time. */
+function speechSummary(d) {
+  const rw = speakLang() === "rw" && d.summary_rw;
+  return rw ? {text: (d.title_rw ? d.title_rw + ". " : "") + d.summary_rw, lang: "rw"}
+            : {text: (d.title_en ? d.title_en + ". " : "") + (d.summary_en || d.summary_rw), lang: "en"};
+}
+async function summaryClick(r) {
+  const id = "sum";
+  if (speech.id === id) { stopSpeech(); return; }
+  stopSpeech();
+  unlockAudio();
+  let d = (findRecipe(r.id) || r).data;
+  if (!d.summary_en && !d.summary_rw) {
+    speech.id = id;
+    setListen(id, "loading", "Making summary…");
+    const controller = new AbortController();
+    speech.abort = controller;
+    try {
+      const sum = await makeSummary(d, controller.signal);
+      if (speech.id !== id) return;
+      d = Object.assign({}, d, sum);
+      const fresh = updateRecipe(r.id, {data: d});
+      if (fresh && state.current && state.current.id === r.id) state.current = fresh;
+      speech.id = null; speech.abort = null;
+      renderRecipe();
+    } catch (e) {
+      if (speech.id !== id || e.name === "AbortError") return;
+      stopSpeech();
+      toast(e.kind === "network" ? "No internet. The summary needs internet." : e.kind === "key" || e.kind === "nokey" ? ttsError(e) : "The summary could not be made. Try again later.", 6000);
+      return;
+    }
+  }
+  toggleSpeech(id, () => speechSummary(d));
+}
+async function makeSummary(d, signal) {
+  const key = getKey();
+  if (!key) throw new AppError("nokey", "");
+  const brief = {title_en: d.title_en, title_rw: d.title_rw, servings: d.servings, prep_minutes: d.prep_minutes, cook_minutes: d.cook_minutes,
+    oven: d.oven, ingredients: d.ingredients.map(i => i.name_en || i.name_rw), steps: d.steps.map(s => ({en: s.en, minutes: s.minutes}))};
+  const prompt = `You help a home cook in Kigali, Rwanda. Her first language is Kinyarwanda. She reads simple English.
+Below is a recipe as JSON. Write a short spoken overview of how to make it, to hear before she starts cooking.
+Rules:
+- 3 to 5 short sentences, about 30 seconds when read aloud.
+- Say what she will make and for how many people, the main stages in order, about how long it takes in total, and anything to do or start first (for example: heat the oven, soak the beans, take the butter out of the fridge, or something that must rest or cool).
+- Simple words. Do not list all the amounts. Do not add anything that is not in the recipe.
+- summary_en in simple English. summary_rw: the same overview in natural Kinyarwanda.
+Return ONLY this JSON: {"summary_en": "", "summary_rw": ""}
+
+RECIPE JSON:
+` + JSON.stringify(brief);
+  const chain = await modelChain(key);
+  let lastErr = null;
+  for (const model of chain.slice(0, 4)) {
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        const j = parseJSON(await callModel(model, key, [{text: prompt}], signal, false));
+        const en = typeof j.summary_en === "string" ? j.summary_en.trim().slice(0, 1500) : "";
+        const rw = typeof j.summary_rw === "string" ? j.summary_rw.trim().slice(0, 1500) : "";
+        if (en || rw) return {summary_en: en, summary_rw: rw};
+        throw new AppError("format", "empty");
+      } catch (e) {
+        if (e.name === "AbortError") throw e;
+        if (e instanceof TypeError) throw new AppError("network", e.message);
+        if (e.kind === "key") throw e;
+        lastErr = e;
+        if (e.kind === "busy" && attempt === 1) { await sleep(2000); continue; }
+        if (e.kind === "format" && attempt === 1) continue;
+        break;
+      }
+    }
+  }
+  throw lastErr || new AppError("other", "No summary");
+}
+
 /* English only: the phone's own voice, when Gemini cannot be reached. */
 function browserSpeak(text, id) {
   try {

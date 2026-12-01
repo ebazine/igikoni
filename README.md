@@ -8,7 +8,7 @@ A phone app for a home cook in Kigali. Give it a Swedish or English recipe (a ph
 - every amount in grams (liquids also in ml), oven in °C
 - YouTube search links for inspiration
 - a combined shopping list for the recipes you tick, with prices paid in RWF
-- read-aloud in Kinyarwanda or English, and cooking timers
+- read-aloud in Kinyarwanda or English: one step, all steps in a row, or a short summary before you start; cooking timers
 
 Open the app: **https://ebazine.github.io/igikoni/**
 On Android, open the link in Chrome, then choose ⋮ → **Add to home screen**.
